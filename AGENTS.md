@@ -17,7 +17,8 @@ Read `README.md`, `CONTRIBUTING.md`, `spec.md` and `docs/handoff.md` first. `spe
 
 - Randfolio is a South African property-investment analyser. See `spec.md` for purpose, scope and the "Not in v1" list.
 - Node 26 LTS is the runtime. `typescript` is held at 6.0.x (see `docs/dependency-decisions.md`).
-- The application code has not been written yet; the build plan is in `spec.md`.
+- `core/` (`@randfolio/core`) holds the pure calculations and cost tables; `client/` and `server/` are not written yet. The build plan is in `spec.md`.
+- Every rate and table has a source and an "as at" date in code and in `docs/data-sources.md`. Never type one from memory; update both together.
 
 ## Windows (PowerShell 5.1)
 
