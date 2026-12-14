@@ -1,0 +1,32 @@
+# Randfolio
+
+> Your property. Your numbers. Your wealth.
+
+A South African property-investment analyser. Enter a price, costs and rent to see the real cash needed, yields, monthly cash flow and a 20-year projection, then save and compare deals and track the properties you own.
+
+**Status:** early build. The specification is written and the project foundation is in place; the application arrives in the pull requests listed in the build plan.
+
+Planned address: [randfolio.brandonmartins.co.za](https://randfolio.brandonmartins.co.za/)
+
+## Documents
+
+| File                                                             | What it holds                                               |
+| ---------------------------------------------------------------- | ----------------------------------------------------------- |
+| [`spec.md`](./spec.md)                                           | Purpose, scope, rules, build plan and the decisions log     |
+| [`docs/handoff.md`](./docs/handoff.md)                           | Status, working rules and what to do next                   |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md)                           | Workflow, commit titles, code style, comments, dependencies |
+| [`docs/dependency-decisions.md`](./docs/dependency-decisions.md) | Dependencies held back from their latest version            |
+| [`AGENTS.md`](./AGENTS.md)                                       | Rules for AI assistants                                     |
+
+## Development
+
+Requires Node 26 (the current LTS).
+
+```bash
+npm install
+npm run verify
+```
+
+## Licence
+
+[MIT](./LICENSE)
