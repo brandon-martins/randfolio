@@ -1,0 +1,29 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  conventional-title:
+    name: Conventional Commit title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the pull request title
+        env:
+          # Passed through the environment, never interpolated into the script, so a hostile title cannot inject commands.
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|perf|refactor|docs|test|build|ci|chore)(\([a-z0-9-]+\))?!?: [a-z0-9].*[^.]$'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::The title must look like 'type(scope): subject' with a lower-case subject and no trailing full stop. Types: feat, fix, perf, refactor, docs, test, build, ci, chore."
+            exit 1
+          fi
+          if [ "${#TITLE}" -gt 72 ]; then
+            echo "::error::The title is ${#TITLE} characters long; keep it to 72 or fewer."
+            exit 1
+          fi
+          echo "Title OK: $TITLE"

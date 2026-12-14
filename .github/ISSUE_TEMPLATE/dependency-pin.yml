@@ -1,0 +1,63 @@
+name: Dependency pin
+description: Record why a dependency is held back from its latest stable version.
+title: 'deps: hold <package> at <version>'
+labels: ['dependency-pin']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The rule is to use the latest stable version of every dependency. Use this form only when an older version is genuinely required, and also add the decision to `docs/dependency-decisions.md`.
+  - type: input
+    id: package
+    attributes:
+      label: Package
+      placeholder: typescript
+    validations:
+      required: true
+  - type: input
+    id: pinned
+    attributes:
+      label: Pinned version or range
+      placeholder: ~6.0.3
+    validations:
+      required: true
+  - type: input
+    id: latest
+    attributes:
+      label: Latest stable version
+      placeholder: 7.0.2
+    validations:
+      required: true
+  - type: textarea
+    id: blocker
+    attributes:
+      label: Why the latest version cannot be used
+      description: Be specific, and link the upstream issue, release note or peer-dependency range.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: What staying behind costs us
+    validations:
+      required: true
+  - type: textarea
+    id: workarounds
+    attributes:
+      label: Workarounds and solutions considered
+      description: List each option and say why it was taken or rejected.
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Decision taken
+    validations:
+      required: true
+  - type: textarea
+    id: exit
+    attributes:
+      label: When to revisit
+      description: The condition that lets us upgrade, for example a release of another package.
+    validations:
+      required: true

@@ -1,0 +1,12 @@
+# Keep line endings as LF in the repository and in every working tree, on every operating system.
+* text=auto eol=lf
+
+# Never touch binary files.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.zip binary
