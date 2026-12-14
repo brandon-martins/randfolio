@@ -45,7 +45,7 @@ Where the two meet, the boundary stays one-way: a deal can be filled in by hand 
 
 ## Projection assumptions
 
-Four assumptions are exposed in a collapsible "Assumptions" panel: rent growth, cost inflation, property appreciation and interest-rate change. Each has a sensible default, shown with its source and date, and is labelled "my assumption, not a forecast". The interest-rate change is a stress test (a single rise applied from year 1), not a year-by-year path. Defaults follow the rules in decision 8.
+Four assumptions are exposed in a collapsible "Assumptions" panel: rent growth, cost inflation, property appreciation and interest-rate change. Each has a sensible default, shown with its source and date, and is labelled "my assumption, not a forecast". The interest-rate change is a stress test (a single rise applied to the whole analysis, so the bond payment is recalculated at the higher rate), not a year-by-year path. Defaults follow the rules in decision 8.
 
 ## Assumption defaults
 
@@ -53,11 +53,11 @@ Four assumptions are exposed in a collapsible "Assumptions" panel: rent growth, 
 - **How they are chosen:** anchored to published long-run figures (inflation from Stats SA or the SARB, house prices from a published index), then rounded in the cautious direction: income assumptions down, cost assumptions up.
 - **Built-in rules (tested):** the default cost inflation is never lower than the default rent growth, so margins cannot improve through assumptions alone. The default appreciation equals the default rent growth.
 - **Staleness:** a default more than six months old shows a "review these assumptions" notice. The user can override any value for a single analysis, and the override is shown on the result.
-- **When:** the actual numbers are chosen in PR 2 after reading the sources, and each value is recorded in the pull request.
+- **Values:** chosen in PR 2 from the sources listed in `docs/data-sources.md` (decision 11).
 
 ## Stack
 
-`client/` React 19, Vite, Tailwind 4. `server/` Express 5, Mongoose, Zod, jose. `api/` Vercel serverless entry. `e2e/` Playwright. One Vercel project from the repo root. Node 26 LTS, latest stable dependencies with caret ranges, Prettier authoritative, CI jobs `verify` and `e2e`.
+`core/` pure TypeScript calculations. `client/` React 19, Vite, Tailwind 4. `server/` Express 5, Mongoose, Zod, jose. `api/` Vercel serverless entry. `e2e/` Playwright. One Vercel project from the repo root. Node 26 LTS, latest stable dependencies with caret ranges, Prettier authoritative, CI jobs `verify` and `e2e`.
 
 ## Not in v1
 
@@ -83,17 +83,21 @@ PR 1 foundation (tooling, CI, spec). PR 2 calculation module and tests. PR 3 API
 
 ## Decisions log
 
-| #   | Decision                                                                                                       | Reason                                                                                                                         |
-| --- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | Product is a deal analyser, not a listings product                                                             | One clear purpose and one kind of user; listing concerns (photos, search, enquiries) are a different product                   |
-| 2   | Guest plus registered accounts, guests expire after 24 hours                                                   | A visitor can try it at once, and demo data does not pile up                                                                   |
-| 3   | v1 is calculator, saved deals and portfolio dashboard                                                          | The smallest set that delivers all three user stories                                                                          |
-| 4   | Cash invested includes transfer duty, bond costs and legal fees                                                | The deposit alone flatters the return                                                                                          |
-| 5   | Calculation tables are code with "as at" dates, not database rows                                              | Reviewable in a pull request, versioned and testable                                                                           |
-| 6   | Projection assumptions: all four exposed with defaults, interest rate as a stress test                         | Honest results without an overwhelming form                                                                                    |
-| 7   | Name: Randfolio (a South African currency plus "portfolio"), subdomain `randfolio.brandonmartins.co.za`        | Local identity without limiting the product to one property type. The first working name conflicted with an existing business. |
-| 8   | Assumption defaults are conservative, sourced, dated and stored in one data file                               | See "Assumption defaults"                                                                                                      |
-| 9   | Name cleared on 2026-12-14: CIPC shows no listed company named Randfolio and `randfolio.co.za` is unregistered | Checked by me on the CIPC search and a domain search                                                                           |
+| #   | Decision                                                                                                                       | Reason                                                                                                                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Product is a deal analyser, not a listings product                                                                             | One clear purpose and one kind of user; listing concerns (photos, search, enquiries) are a different product                                                                                               |
+| 2   | Guest plus registered accounts, guests expire after 24 hours                                                                   | A visitor can try it at once, and demo data does not pile up                                                                                                                                               |
+| 3   | v1 is calculator, saved deals and portfolio dashboard                                                                          | The smallest set that delivers all three user stories                                                                                                                                                      |
+| 4   | Cash invested includes transfer duty, bond costs and legal fees                                                                | The deposit alone flatters the return                                                                                                                                                                      |
+| 5   | Calculation tables are code with "as at" dates, not database rows                                                              | Reviewable in a pull request, versioned and testable                                                                                                                                                       |
+| 6   | Projection assumptions: all four exposed with defaults, interest rate as a stress test                                         | Honest results without an overwhelming form                                                                                                                                                                |
+| 7   | Name: Randfolio (a South African currency plus "portfolio"), subdomain `randfolio.brandonmartins.co.za`                        | Local identity without limiting the product to one property type. The first working name conflicted with an existing business.                                                                             |
+| 8   | Assumption defaults are conservative, sourced, dated and stored in one data file                                               | See "Assumption defaults"                                                                                                                                                                                  |
+| 9   | Name cleared on 2026-12-14: CIPC shows no listed company named Randfolio and `randfolio.co.za` is unregistered                 | Checked by me on the CIPC search and a domain search                                                                                                                                                       |
+| 10  | Calculations live in a `core` workspace (`@randfolio/core`), built to `dist` with declarations                                 | The browser and the server use the same tested maths, with no UI or database code in it                                                                                                                    |
+| 11  | Defaults: rent growth 4.5%, cost inflation 5.5%, appreciation 4.5%, rate stress 0 points                                       | Rent 4.7% (PayProp, Q1 2026) rounded down, inflation 5.2% (October 2026) rounded up, appreciation set equal to rent growth (FNB house prices 5.1%, July 2026). Sources and dates in `docs/data-sources.md` |
+| 12  | Buying costs: SARS transfer duty, LSSA attorney fees plus 15% VAT, Deeds Office fees, lodgement fees and the user's own extras | The deposit alone understates the cash needed. Postage and petties have no published amount, so they are an input, not a guess                                                                             |
+| 13  | Transfer duty table verified on sars.gov.za on 2026-12-14: unchanged since 1 April 2025                                        | Replaces the unverified table noted earlier                                                                                                                                                                |
 
 ## Open questions
 

@@ -1,6 +1,6 @@
 # Randfolio handoff
 
-For anyone, human or agent, picking this project up. Read `spec.md` first; this file adds status, working rules and what to do next. Last updated: 2026-12-14.
+For anyone, human or agent, picking this project up. Read `spec.md` first; this file adds status, working rules and what to do next. Last updated: 2026-12-14. Figures and their sources are in `docs/data-sources.md`.
 
 ## Status
 
@@ -9,12 +9,12 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | Spec | Draft 4, committed to the repo in PR 1.                                                                                                   |
 | Name | Randfolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.       |
 | Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14). |
-| Code | None. The build starts at PR 1.                                                                                                           |
+| Code | `core/` calculations and tests (PR 2). No client or server yet.                                                                           |
 
 | PR  | Scope                                                          | State     |
 | --- | -------------------------------------------------------------- | --------- |
-| 1   | Foundation: tooling, CI, spec, contributing rules              | In review |
-| 2   | Calculation module, SA cost tables and tests                   | Planned   |
+| 1   | Foundation: tooling, CI, spec, contributing rules              | Merged    |
+| 2   | Calculation module, SA cost tables and tests                   | In review |
 | 3   | API foundation, validation, mock store                         | Planned   |
 | 4   | Guests and accounts                                            | Planned   |
 | 5   | Saved deals and portfolio CRUD                                 | Planned   |
@@ -52,7 +52,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 ## Calculation notes (read before PR 2)
 
 - **Monthly repayment:** the standard amortisation formula, `M = P·r(1+r)^n / ((1+r)^n − 1)`, with a zero-rate branch. Check: R1,000,000 at 11.75% over 20 years is about R10,837 a month.
-- **Transfer duty:** a sliding scale that SARS changes in most Budgets. One published table (a bond originator's page that attributes it to SARS) shows 0% to R1,210,000, then 3%, 6%, 8%, 11% and 13% bands, effective April 2025. That is unverified here and may have changed for 2026. Take the current table from sars.gov.za, store it with its effective date, and test the band edges.
+- **Transfer duty:** verified on sars.gov.za on 2026-12-14 (a stored copy of the page): 0% to R1,210,000, then 3%, 6%, 8%, 11% and 13% bands, effective 1 April 2025 and unchanged on 1 April 2026. SARS changes it in most Budgets, so re-check each February or March. The figures live in `core/src/tables.ts` with their dates.
 - **Bond registration and legal costs:** estimates only. Label them as estimates and source the scale.
 - **Cash invested:** deposit + transfer duty + bond registration + legal costs. Cash-on-cash = annual net cash flow ÷ cash invested.
 - **Guard cases:** deposit of 0, zero rent, zero rate, a term shorter than the projection, and a bond that is paid off during the projection.
@@ -68,7 +68,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 
 ## Next action
 
-Build PR 2: the calculation module and its tests (monthly repayment, transfer duty from the current SARS table, bond and legal cost estimates, cash invested, yields, cash-on-cash, break-even and the 20-year projection with the four assumptions and the rate stress test), plus the assumptions data file with sourced, dated defaults. Confirm the transfer duty bands on sars.gov.za first. This PR also adds the first workspace and extends `npm run verify` with typecheck and tests.
+Build PR 3: the API foundation. Add the `server` workspace (Express 5, Zod, jose), request validation with Zod using the limits in `@randfolio/core`, central error handling, rate limits, the in-memory store behind a repository interface (`USE_MOCK_DATA=true`) and a health endpoint, with tests. Add its checks to `npm run verify` and the Vercel entry only when the deploy PR needs it. Decide in that PR how the server consumes `@randfolio/core` (built `dist` first).
 
 ## Keeping this file current
 

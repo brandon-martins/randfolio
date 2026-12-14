@@ -33,7 +33,7 @@ export default tseslint.config(
   },
   {
     // Comment standard (see CONTRIBUTING.md): exported code is documented, and to-dos become issues.
-    files: ['client/src/**/*.{ts,tsx}', 'server/src/**/*.ts'],
+    files: ['core/src/**/*.ts', 'client/src/**/*.{ts,tsx}', 'server/src/**/*.ts'],
     ignores: ['**/*.test.{ts,tsx}', '**/test-utils.tsx'],
     plugins: { jsdoc },
     rules: {

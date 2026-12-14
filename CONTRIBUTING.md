@@ -29,7 +29,7 @@ Nothing is pushed directly to `main`; a repository ruleset enforces it.
 [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`
 
 - **Types:** `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`
-- **Scopes:** `client`, `server`, `e2e` and `deps` once those parts exist. Leave the scope out when a change spans the repo.
+- **Scopes:** `core`, `client`, `server`, `e2e` and `deps`, as those parts exist. Leave the scope out when a change spans the repo.
 - **Subject:** imperative mood ("add", not "added"), lower-case, no trailing full stop, 72 characters or fewer for the whole title.
 - **Breaking changes:** add `!` after the type or scope, and a `BREAKING CHANGE:` footer in the description.
 - **Body:** explain _why_, not what. Reference issues with `Closes #N`.

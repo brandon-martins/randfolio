@@ -11,7 +11,10 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "npm run format:check && npm run lint"
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
+    "typecheck": "npm run typecheck -w core",
+    "test": "npm run test -w core",
+    "build": "npm run build -w core"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -23,5 +26,8 @@
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0"
-  }
+  },
+  "workspaces": [
+    "core"
+  ]
 }
