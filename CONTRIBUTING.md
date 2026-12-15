@@ -11,7 +11,14 @@ npm install
 npm run verify
 ```
 
-The application itself arrives in later pull requests; see the build plan in [`spec.md`](./spec.md).
+To run the API locally, copy `server/.env.example` to `server/.env`, then:
+
+```bash
+npm run build -w core
+npm run dev -w server
+```
+
+The client arrives in a later pull request; see the build plan in [`spec.md`](./spec.md).
 
 ## Workflow
 
@@ -49,7 +56,7 @@ chore(deps): update dependencies to the latest versions
 npm run verify
 ```
 
-This runs the same checks as CI. Today that is `format:check` and `lint`; each pull request that adds a part of the application adds its checks (typecheck, tests, build, end-to-end) to it. Run `npm run format` to fix formatting.
+This runs the same checks as CI. Today that is format check, lint, build, typecheck and tests for every workspace (`core` and `server`), in that order, because the server needs the built `core`. A pull request that adds a workspace gives it `build`, `typecheck` and `test` scripts and `verify` picks them up; end-to-end checks are added with the e2e pull request. Run `npm run format` to fix formatting.
 
 ## Code style
 
