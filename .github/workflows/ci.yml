@@ -15,5 +15,5 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # The same command that runs locally. Later pull requests add typecheck, tests and build to it.
+      # The same command that runs locally: format, lint, build, typecheck and tests.
       - run: npm run verify

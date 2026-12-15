@@ -4,7 +4,7 @@
 
 A South African property-investment analyser. Enter a price, costs and rent to see the real cash needed, yields, monthly cash flow and a 20-year projection, then save and compare deals and track the properties you own.
 
-**Status:** early build. The specification is written and the project foundation is in place; the application arrives in the pull requests listed in the build plan.
+**Status:** early build. The specification, the calculation module and the API foundation are in place; the rest of the application arrives in the pull requests listed in the build plan.
 
 Planned address: [randfolio.brandonmartins.co.za](https://randfolio.brandonmartins.co.za/)
 
@@ -27,6 +27,8 @@ Requires Node 26 (the current LTS).
 npm install
 npm run verify
 ```
+
+To run the API with in-memory data, copy `server/.env.example` to `server/.env`, then `npm run build -w core` and `npm run dev -w server`. Check `http://localhost:3001/api/health`.
 
 ## Licence
 

@@ -9,13 +9,13 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | Spec | Draft 4, committed to the repo in PR 1.                                                                                                   |
 | Name | Randfolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.       |
 | Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14). |
-| Code | `core/` calculations and tests (PR 2). No client or server yet.                                                                           |
+| Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3). No client yet.                                                    |
 
 | PR  | Scope                                                          | State     |
 | --- | -------------------------------------------------------------- | --------- |
 | 1   | Foundation: tooling, CI, spec, contributing rules              | Merged    |
-| 2   | Calculation module, SA cost tables and tests                   | In review |
-| 3   | API foundation, validation, mock store                         | Planned   |
+| 2   | Calculation module, SA cost tables and tests                   | Merged    |
+| 3   | API foundation, validation, mock store                         | In review |
 | 4   | Guests and accounts                                            | Planned   |
 | 5   | Saved deals and portfolio CRUD                                 | Planned   |
 | 6   | Client: calculator and charts                                  | Planned   |
@@ -66,9 +66,19 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - A peer-dependency conflict between ESLint and its TypeScript plugins breaks a plain `npm install`. Use matching major versions rather than `--legacy-peer-deps`.
 - Do not label a number with a meaning it does not have (for example, counting new sign-ups as "active users").
 
+## Server notes (read before PR 4)
+
+- **Run it:** copy `server/.env.example` to `server/.env`, then `npm run build -w core` and `npm run dev -w server`. The health check is `GET /api/health`. Without `USE_MOCK_DATA=true` the server refuses to start until the MongoDB store exists.
+- **Core is consumed through `dist`.** Build it first when running a server script alone. `npm run verify` already builds before it typechecks and tests.
+- **Errors:** throw `HttpError` or let a `ZodError` escape; the error handler turns both into `{ error: { code, message, details? } }`. Express 5 catches rejected promises in async handlers.
+- **Validation:** `dealInputsSchema` and `assumptionsSchema` are strict and use the core `LIMITS`; a test keeps them in step with `checkDealInputs` and `checkAssumptions`. Use `idSchema` for ids in URLs. Never spread `req.body` into a store call.
+- **Store:** `Repository<T>` is owner-scoped. PR 4 adds the user and session handling and the MongoDB implementation behind the same interface (Mongoose, jose, the 24-hour TTL index). The Mongo store must pass the same behaviour tests as `MemoryRepository`.
+- **Rate limit:** `createRateLimiter` is per process. Add a stricter one on the sign-in and guest routes in PR 4.
+- **Deploy (PR 8):** set Express `trust proxy` for Vercel so the limiter sees real client addresses, and add the `api/` entry that calls `createApp`.
+
 ## Next action
 
-Build PR 3: the API foundation. Add the `server` workspace (Express 5, Zod, jose), request validation with Zod using the limits in `@randfolio/core`, central error handling, rate limits, the in-memory store behind a repository interface (`USE_MOCK_DATA=true`) and a health endpoint, with tests. Add its checks to `npm run verify` and the Vercel entry only when the deploy PR needs it. Decide in that PR how the server consumes `@randfolio/core` (built `dist` first).
+Build PR 4: guests and accounts. Add Mongoose and jose, the user model and Mongo store behind the existing interfaces, one-click guest creation with a 24-hour expiry (TTL index), registration that keeps a guest's data, sign-in with hashed passwords, token issue and verification middleware, and stricter rate limits on those routes. Every route is tested in mock mode, and the Mongo store runs the same repository tests.
 
 ## Keeping this file current
 
