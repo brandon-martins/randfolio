@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { NewRecord, OwnedRecord, RecordChanges, Repository, Store } from './types.js';
+import {
+  DuplicateEmailError,
+  normaliseEmail,
+  type NewAccount,
+  type UserRecord,
+  type UserRepository,
+} from './users.js';
 
 /** Hooks that make the in-memory repository deterministic in tests. */
 export interface MemoryRepositoryOptions {
@@ -86,10 +93,98 @@ export class MemoryRepository<T extends OwnedRecord> implements Repository<T> {
   }
 }
 
-/** Creates the in-memory store. It has no repositories yet; later pull requests add them. */
-export function createMemoryStore(): Store {
+/** A user repository that keeps users in a Map. It never deletes expired guests by itself. */
+export class MemoryUserRepository implements UserRepository {
+  private readonly users = new Map<string, UserRecord>();
+  private readonly now: () => Date;
+  private readonly newId: () => string;
+
+  /** Creates an empty repository. */
+  constructor(options: MemoryRepositoryOptions = {}) {
+    this.now = options.now ?? (() => new Date());
+    this.newId = options.newId ?? randomUUID;
+  }
+
+  /** Creates a guest that expires at the given time. */
+  async createGuest(expiresAt: string): Promise<UserRecord> {
+    const stamp = this.now().toISOString();
+    const user: UserRecord = {
+      id: this.newId(),
+      email: null,
+      passwordHash: null,
+      isGuest: true,
+      expiresAt,
+      createdAt: stamp,
+      updatedAt: stamp,
+    };
+    this.users.set(user.id, user);
+    return structuredClone(user);
+  }
+
+  /** Creates a registered account. */
+  async createAccount(account: NewAccount): Promise<UserRecord> {
+    const email = normaliseEmail(account.email);
+    if (this.emailTaken(email, null)) throw new DuplicateEmailError();
+    const stamp = this.now().toISOString();
+    const user: UserRecord = {
+      id: this.newId(),
+      email,
+      passwordHash: account.passwordHash,
+      isGuest: false,
+      expiresAt: null,
+      createdAt: stamp,
+      updatedAt: stamp,
+    };
+    this.users.set(user.id, user);
+    return structuredClone(user);
+  }
+
+  /** Returns the user with this id, or null. */
+  async findById(id: string): Promise<UserRecord | null> {
+    const user = this.users.get(id);
+    return user ? structuredClone(user) : null;
+  }
+
+  /** Returns the account with this email, or null. */
+  async findByEmail(email: string): Promise<UserRecord | null> {
+    const wanted = normaliseEmail(email);
+    for (const user of this.users.values()) {
+      if (user.email === wanted) return structuredClone(user);
+    }
+    return null;
+  }
+
+  /** Turns a guest into an account, keeping its id. */
+  async convertGuest(id: string, account: NewAccount): Promise<UserRecord | null> {
+    const guest = this.users.get(id);
+    if (!guest?.isGuest) return null;
+    const email = normaliseEmail(account.email);
+    if (this.emailTaken(email, id)) throw new DuplicateEmailError();
+    const converted: UserRecord = {
+      ...guest,
+      email,
+      passwordHash: account.passwordHash,
+      isGuest: false,
+      expiresAt: null,
+      updatedAt: this.now().toISOString(),
+    };
+    this.users.set(id, converted);
+    return structuredClone(converted);
+  }
+
+  private emailTaken(email: string, exceptId: string | null): boolean {
+    for (const user of this.users.values()) {
+      if (user.email === email && user.id !== exceptId) return true;
+    }
+    return false;
+  }
+}
+
+/** Creates the in-memory store. */
+export function createMemoryStore(options: MemoryRepositoryOptions = {}): Store {
   return {
     kind: 'memory',
+    users: new MemoryUserRepository(options),
     ping: () => Promise.resolve(),
     close: () => Promise.resolve(),
   };

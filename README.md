@@ -28,7 +28,7 @@ npm install
 npm run verify
 ```
 
-To run the API with in-memory data, copy `server/.env.example` to `server/.env`, then `npm run build -w core` and `npm run dev -w server`. Check `http://localhost:3001/api/health`.
+To run the API with in-memory data (no database needed), copy `server/.env.example` to `server/.env`, then `npm run build -w core` and `npm run dev -w server`. Check `http://localhost:3001/api/health`. To run it on MongoDB, set `MONGODB_URI` and `JWT_SECRET` as described in `server/.env.example`.
 
 ## Licence
 

@@ -18,6 +18,8 @@ npm run build -w core
 npm run dev -w server
 ```
 
+The tests that need a real MongoDB skip themselves unless `MONGODB_URI_TEST` is set; CI sets it. To run them locally, start MongoDB with `docker run -d -p 27017:27017 mongo:8`, then in PowerShell set `$env:MONGODB_URI_TEST = 'mongodb://localhost:27017'` and run `npm test -w server`.
+
 The client arrives in a later pull request; see the build plan in [`spec.md`](./spec.md).
 
 ## Workflow

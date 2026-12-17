@@ -1,12 +1,19 @@
 import { ConfigError, type Config } from '../config.js';
 import { createMemoryStore } from './memory.js';
+import { createMongoStore } from './mongo.js';
 import type { Store } from './types.js';
 
 export * from './memory.js';
 export * from './types.js';
+export * from './users.js';
 
-/** Picks the store for the configuration. Only the in-memory store exists so far. */
-export function createStore(config: Pick<Config, 'useMockData'>): Store {
+/** Picks the store for the configuration and, for MongoDB, connects to it. */
+export async function createStore(
+  config: Pick<Config, 'useMockData' | 'mongodbUri'>,
+): Promise<Store> {
   if (config.useMockData) return createMemoryStore();
-  throw new ConfigError('The MongoDB store is not built yet. Set USE_MOCK_DATA=true to run.');
+  if (!config.mongodbUri) {
+    throw new ConfigError('MONGODB_URI is required unless USE_MOCK_DATA=true.');
+  }
+  return createMongoStore(config.mongodbUri);
 }

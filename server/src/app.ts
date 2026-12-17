@@ -1,19 +1,51 @@
 import express, { type Express } from 'express';
 import helmet from 'helmet';
+import { createPasswordHasher, type ScryptParams } from './auth/passwords.js';
+import { createAuthService } from './auth/service.js';
+import { createTokenService } from './auth/tokens.js';
 import { consoleLogger, type Logger } from './logger.js';
 import { createErrorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { requireJsonWrites } from './middleware/jsonWrites.js';
 import {
   createRateLimiter,
   DEFAULT_API_RATE_LIMIT,
   type RateLimitOptions,
 } from './middleware/rateLimit.js';
+import { createAuthRouter } from './routes/auth.js';
 import { createHealthRouter } from './routes/health.js';
 import type { Store } from './store/types.js';
+
+/** Guests are cheap to make and fill the database, so they get a tight hourly limit. */
+export const DEFAULT_GUEST_RATE_LIMIT: RateLimitOptions = { windowMs: 60 * 60 * 1000, limit: 20 };
+
+/** Registrations and failed sign-ins per client; slows password guessing. */
+export const DEFAULT_CREDENTIALS_RATE_LIMIT: RateLimitOptions = {
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+};
+
+/** Settings for sign-in. */
+export interface AuthOptions {
+  /** The secret that signs session tokens, at least 32 characters. */
+  jwtSecret: string;
+  /** True to mark the session cookie Secure. Set it in production. */
+  secureCookies?: boolean;
+  /** Overrides the scrypt cost; tests use a cheap one. */
+  passwordParams?: ScryptParams;
+  /** Supplies the current time; tests move it. */
+  now?: () => Date;
+  /** Overrides the limit on creating guests. */
+  guestLimit?: RateLimitOptions;
+  /** Overrides the limit on registering and failed sign-ins. */
+  credentialsLimit?: RateLimitOptions;
+}
 
 /** What the app needs from its surroundings. */
 export interface AppOptions {
   /** The data store to run on. */
   store: Store;
+  /** Sign-in settings. */
+  auth: AuthOptions;
   /** Overrides the default rate limit; tests use a tiny one. */
   rateLimit?: RateLimitOptions;
   /** Where unexpected failures are recorded. */
@@ -26,6 +58,14 @@ export const MAX_BODY_SIZE = '100kb';
 /** Builds the Express app without listening, so tests and the serverless entry can reuse it. */
 export function createApp(options: AppOptions): Express {
   const logger = options.logger ?? consoleLogger;
+  const { auth: authOptions } = options;
+  const clock = authOptions.now ? { now: authOptions.now } : {};
+  const auth = createAuthService({
+    users: options.store.users,
+    hasher: createPasswordHasher(authOptions.passwordParams),
+    tokens: createTokenService({ secret: authOptions.jwtSecret, ...clock }),
+    ...clock,
+  });
   const app = express();
 
   app.use(helmet());
@@ -36,9 +76,19 @@ export function createApp(options: AppOptions): Express {
     res.set('Cache-Control', 'no-store');
     next();
   });
+  app.use('/api', requireJsonWrites);
   app.use(express.json({ limit: MAX_BODY_SIZE }));
 
   app.use('/api', createHealthRouter(options.store, logger));
+  app.use(
+    '/api/auth',
+    createAuthRouter({
+      auth,
+      secureCookies: authOptions.secureCookies ?? false,
+      guestLimit: authOptions.guestLimit ?? DEFAULT_GUEST_RATE_LIMIT,
+      credentialsLimit: authOptions.credentialsLimit ?? DEFAULT_CREDENTIALS_RATE_LIMIT,
+    }),
+  );
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));
