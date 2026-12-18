@@ -1,5 +1,6 @@
 import { LIMITS, type Assumptions, type DealInputs } from '@randfolio/core';
 import { z } from 'zod';
+import { MAX_PASSWORD_LENGTH } from './auth/passwords.js';
 
 /** A whole number of rands within the shared limits. */
 function rands(label: string) {
@@ -66,3 +67,29 @@ export function parseDealInputs(body: unknown): DealInputs {
 export function parseAssumptions(body: unknown): Assumptions {
   return assumptionsSchema.parse(body);
 }
+
+/** An email address, trimmed and lower-cased so "Ann@X.com" and "ann@x.com" are one account. */
+export const emailSchema = z
+  .string('Email must be text.')
+  .max(254, 'Email is too long.')
+  .trim()
+  .toLowerCase()
+  .pipe(z.email('Enter a valid email address.'));
+
+/** What a person sends to register. A new password must be at least 10 characters. */
+export const registrationSchema = z.strictObject({
+  email: emailSchema,
+  password: z
+    .string('Password must be text.')
+    .min(10, 'Password must be at least 10 characters.')
+    .max(MAX_PASSWORD_LENGTH, `Password cannot be longer than ${MAX_PASSWORD_LENGTH} characters.`),
+});
+
+/** What a person sends to sign in. Only the shape is checked; the account decides the rest. */
+export const loginSchema = z.strictObject({
+  email: emailSchema,
+  password: z
+    .string('Password must be text.')
+    .min(1, 'Enter your password.')
+    .max(MAX_PASSWORD_LENGTH, `Password cannot be longer than ${MAX_PASSWORD_LENGTH} characters.`),
+});

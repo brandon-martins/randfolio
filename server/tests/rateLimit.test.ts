@@ -1,16 +1,9 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.js';
-import { silentLogger } from '../src/logger.js';
-import { createMemoryStore } from '../src/store/memory.js';
+import { buildTestApp } from './support/app.js';
 
 describe('rate limit', () => {
-  const app = () =>
-    createApp({
-      store: createMemoryStore(),
-      logger: silentLogger,
-      rateLimit: { windowMs: 60_000, limit: 2 },
-    });
+  const app = () => buildTestApp({ rateLimit: { windowMs: 60_000, limit: 2 } }).app;
 
   it('allows requests up to the limit', async () => {
     const server = app();

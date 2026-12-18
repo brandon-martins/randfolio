@@ -3,10 +3,13 @@ import { ConfigError, loadConfig } from './config.js';
 import { createStore } from './store/index.js';
 
 /** Starts the API and shuts it down cleanly on SIGINT or SIGTERM. */
-function main(): void {
+async function main(): Promise<void> {
   const config = loadConfig(process.env);
-  const store = createStore(config);
-  const app = createApp({ store });
+  const store = await createStore(config);
+  const app = createApp({
+    store,
+    auth: { jwtSecret: config.jwtSecret, secureCookies: config.secureCookies },
+  });
 
   const server = app.listen(config.port, () => {
     console.log(`Randfolio API listening on port ${config.port} with the ${store.kind} store.`);
@@ -24,13 +27,9 @@ function main(): void {
   process.on('SIGTERM', shutdown);
 }
 
-try {
-  main();
-} catch (error) {
+main().catch((error: unknown) => {
   // A bad environment is an operator mistake, so print the message without a stack trace.
-  if (error instanceof ConfigError) {
-    console.error(error.message);
-    process.exit(1);
-  }
-  throw error;
-}
+  if (error instanceof ConfigError) console.error(error.message);
+  else console.error('The server failed to start.', error);
+  process.exit(1);
+});

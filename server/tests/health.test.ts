@@ -1,12 +1,12 @@
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
-import { createApp } from '../src/app.js';
 import { silentLogger } from '../src/logger.js';
 import { createMemoryStore } from '../src/store/memory.js';
 import type { Store } from '../src/store/types.js';
+import { buildTestApp } from './support/app.js';
 
 function appWith(store: Store = createMemoryStore()) {
-  return createApp({ store, logger: silentLogger });
+  return buildTestApp({ store, logger: silentLogger }).app;
 }
 
 describe('GET /api/health', () => {
@@ -22,7 +22,9 @@ describe('GET /api/health', () => {
       ...createMemoryStore(),
       ping: () => Promise.reject(new Error('connection refused')),
     };
-    const res = await request(createApp({ store: broken, logger: { error } })).get('/api/health');
+    const res = await request(buildTestApp({ store: broken, logger: { error } }).app).get(
+      '/api/health',
+    );
     expect(res.status).toBe(503);
     expect(res.body).toEqual({ status: 'unavailable', store: 'memory' });
     expect(error).toHaveBeenCalledOnce();

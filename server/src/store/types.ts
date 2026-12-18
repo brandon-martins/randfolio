@@ -1,3 +1,5 @@
+import type { UserRepository } from './users.js';
+
 /** Fields every stored record has. The repository sets them; callers never do. */
 export interface OwnedRecord {
   /** Unique identifier, assigned on creation. */
@@ -39,7 +41,9 @@ export interface Repository<T extends OwnedRecord> {
 /** A data store the API runs on. Later pull requests add a repository for each record kind. */
 export interface Store {
   /** Which implementation this is, shown by the health endpoint. */
-  readonly kind: 'memory';
+  readonly kind: 'memory' | 'mongodb';
+  /** Guests and registered accounts. */
+  readonly users: UserRepository;
   /** Resolves when the store is reachable and rejects when it is not. */
   ping: () => Promise<void>;
   /** Releases connections. Safe to call once, on shutdown. */

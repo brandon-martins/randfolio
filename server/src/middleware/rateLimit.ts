@@ -8,6 +8,8 @@ export interface RateLimitOptions {
   windowMs: number;
   /** Requests allowed per client in the window. */
   limit: number;
+  /** True to count only failed requests, so correct sign-ins never lock anyone out. */
+  skipSuccessfulRequests?: boolean;
 }
 
 /** The limit for the whole API: generous for people, tight for scripts. */
@@ -22,6 +24,7 @@ export function createRateLimiter(options: RateLimitOptions): RequestHandler {
   return rateLimit({
     windowMs: options.windowMs,
     limit: options.limit,
+    skipSuccessfulRequests: options.skipSuccessfulRequests ?? false,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: (_req, _res, next) => {
