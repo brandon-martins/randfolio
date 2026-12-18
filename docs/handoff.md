@@ -11,16 +11,16 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14).             |
 | Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4), saved deals and properties (PR 5). No client yet. |
 
-| PR  | Scope                                                          | State     |
-| --- | -------------------------------------------------------------- | --------- |
-| 1   | Foundation: tooling, CI, spec, contributing rules              | Merged    |
-| 2   | Calculation module, SA cost tables and tests                   | Merged    |
-| 3   | API foundation, validation, mock store                         | Merged    |
-| 4   | Guests and accounts                                            | Merged    |
-| 5   | Saved deals and portfolio CRUD                                 | In review |
-| 6   | Client: calculator and charts                                  | Planned   |
-| 7   | Compare, rate stress test, dashboard, CSV export               | Planned   |
-| 8   | Vercel deploy, screenshots, README, Lighthouse, project record | Planned   |
+| PR  | Scope                                                          | State   |
+| --- | -------------------------------------------------------------- | ------- |
+| 1   | Foundation: tooling, CI, spec, contributing rules              | Merged  |
+| 2   | Calculation module, SA cost tables and tests                   | Merged  |
+| 3   | API foundation, validation, mock store                         | Merged  |
+| 4   | Guests and accounts                                            | Merged  |
+| 5   | Saved deals and portfolio CRUD                                 | Merged  |
+| 6   | Client: calculator and charts                                  | Planned |
+| 7   | Compare, rate stress test, dashboard, CSV export               | Planned |
+| 8   | Vercel deploy, screenshots, README, Lighthouse, project record | Planned |
 
 ## Before PR 1
 
@@ -45,6 +45,13 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - An agent that cannot push builds each PR in its own workspace and hands over a zip plus a `STEPS.md`.
 - The zip's root holds only the changed files at their repo paths, with no wrapper folder. Extract with right-click, Extract All to `C:\Users\brandon\Downloads\<zip name>\`, then from the repo root run `Copy-Item -Path 'C:\Users\brandon\Downloads\<zip name>\*' -Destination . -Recurse -Force`.
 - `STEPS.md` gives, per PR: the branch, the PR title, a clean `main`, the branch, the copy, `git add -A`, `git --no-pager diff --cached --stat` and `git status --short` with the exact expected output, then a stop for confirmation. After that: the commit (a here-string with `$OutputEncoding = [System.Text.UTF8Encoding]::new($false)`), `npm ci` if dependencies changed, `npm run verify`, the push, the GitHub steps (title, green CI, **Squash and merge**, read the box), and cleanup (`git checkout main`, `git pull`, `git fetch --prune`, `git status`, `git branch -D <branch>`).
+- **GitHub steps for every PR** (put them in every `STEPS.md`, after the push and before cleanup):
+  1. Open the PR. GitHub uses the commit title as the PR title when the branch has one commit, and the branch name when it has more, which fails the title check. Set the title to the Conventional Commit title given in `STEPS.md`.
+  2. Fill in the PR description. It starts as `.github/pull_request_template.md`. Delete every `<!-- ... -->` comment, write real text under Summary, Why and How to verify, and tick every box in the Checklist. `STEPS.md` supplies the text to paste. To edit it later: Conversation tab, the three dots at the top right of the description, Edit, then Update comment.
+  3. Wait for `verify`, open its log and read the server test summary. It must show the expected count with nothing skipped, because the MongoDB tests run only in CI.
+  4. If `verify` fails, paste the first failing test and do not merge.
+  5. Choose **Squash and merge**. In the merge box keep the title and replace the pre-filled extended description (a list of every commit message) with the commit body only, the one or two sentences after the title. The PR description is not the commit message.
+  6. After the merge, delete the branch on GitHub, then run the local cleanup.
 - PowerShell 5.1: one command per line, no `&&`. A zip cannot delete files, so deletions are separate `Remove-Item` lines before the copy.
 - The user's machine runs tests six to eight times slower than a cloud sandbox, so avoid tight timeouts.
 - Batch only independent PRs.
