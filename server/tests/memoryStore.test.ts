@@ -28,6 +28,7 @@ describe('MemoryRepository', () => {
       ownerId: 'ann',
       createdAt: '2026-12-14T10:00:00.000Z',
       updatedAt: '2026-12-14T10:00:00.000Z',
+      expiresAt: null,
       title: 'First',
       tags: [],
     });

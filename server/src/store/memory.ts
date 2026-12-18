@@ -1,5 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import type { NewRecord, OwnedRecord, RecordChanges, Repository, Store } from './types.js';
+import type { Property, SavedDeal } from './records.js';
+import type {
+  CreateOptions,
+  NewRecord,
+  OwnedRecord,
+  RecordChanges,
+  Repository,
+  Store,
+} from './types.js';
 import {
   DuplicateEmailError,
   normaliseEmail,
@@ -28,8 +36,18 @@ export class MemoryRepository<T extends OwnedRecord> implements Repository<T> {
     this.newId = options.newId ?? randomUUID;
   }
 
+  private isLive(record: T): boolean {
+    return record.expiresAt === null || Date.parse(record.expiresAt) > this.now().getTime();
+  }
+
+  /** The owner's record with this id, if it exists and has not expired. */
+  private ownedLive(ownerId: string, id: string): T | undefined {
+    const record = this.records.get(id);
+    return record && record.ownerId === ownerId && this.isLive(record) ? record : undefined;
+  }
+
   /** Stores a new record for the owner. */
-  create(ownerId: string, data: NewRecord<T>): Promise<T> {
+  async create(ownerId: string, data: NewRecord<T>, options: CreateOptions = {}): Promise<T> {
     const stamp = this.now().toISOString();
     // The generated fields come last so a stray `id` or `ownerId` in `data` is overwritten.
     const record = {
@@ -38,29 +56,37 @@ export class MemoryRepository<T extends OwnedRecord> implements Repository<T> {
       ownerId,
       createdAt: stamp,
       updatedAt: stamp,
+      expiresAt: options.expiresAt ?? null,
     } as T;
     this.records.set(record.id, record);
-    return Promise.resolve(structuredClone(record));
+    return structuredClone(record);
   }
 
   /** Returns the owner's record with this id, or null. */
-  findById(ownerId: string, id: string): Promise<T | null> {
-    const record = this.records.get(id);
-    if (record?.ownerId !== ownerId) return Promise.resolve(null);
-    return Promise.resolve(structuredClone(record));
+  async findById(ownerId: string, id: string): Promise<T | null> {
+    const record = this.ownedLive(ownerId, id);
+    return record ? structuredClone(record) : null;
   }
 
-  /** Returns all of the owner's records, oldest first. */
-  list(ownerId: string): Promise<T[]> {
-    const owned = [...this.records.values()].filter((record) => record.ownerId === ownerId);
-    return Promise.resolve(structuredClone(owned));
+  /** Counts the owner's records that have not expired. */
+  async count(ownerId: string): Promise<number> {
+    return (await this.list(ownerId)).length;
+  }
+
+  /** Returns all of the owner's records that have not expired, oldest first. */
+  async list(ownerId: string): Promise<T[]> {
+    const owned = [...this.records.values()].filter(
+      (record) => record.ownerId === ownerId && this.isLive(record),
+    );
+    return structuredClone(owned);
   }
 
   /** Applies changes to the owner's record. */
-  update(ownerId: string, id: string, changes: RecordChanges<T>): Promise<T | null> {
-    const existing = this.records.get(id);
-    if (existing?.ownerId !== ownerId) return Promise.resolve(null);
-    // The protected fields come last so a body that names them cannot move or backdate a record.
+  async update(ownerId: string, id: string, changes: RecordChanges<T>): Promise<T | null> {
+    const existing = this.ownedLive(ownerId, id);
+    if (!existing) return null;
+    // The protected fields come last so a body that names them cannot move, backdate or
+    // un-expire a record.
     const updated = {
       ...existing,
       ...structuredClone(changes),
@@ -68,20 +94,19 @@ export class MemoryRepository<T extends OwnedRecord> implements Repository<T> {
       ownerId: existing.ownerId,
       createdAt: existing.createdAt,
       updatedAt: this.now().toISOString(),
+      expiresAt: existing.expiresAt,
     } as T;
     this.records.set(id, updated);
-    return Promise.resolve(structuredClone(updated));
+    return structuredClone(updated);
   }
 
   /** Deletes the owner's record. */
-  remove(ownerId: string, id: string): Promise<boolean> {
-    const existing = this.records.get(id);
-    if (existing?.ownerId !== ownerId) return Promise.resolve(false);
-    return Promise.resolve(this.records.delete(id));
+  async remove(ownerId: string, id: string): Promise<boolean> {
+    return this.ownedLive(ownerId, id) ? this.records.delete(id) : false;
   }
 
   /** Deletes everything the owner has. */
-  removeAllOwnedBy(ownerId: string): Promise<number> {
+  async removeAllOwnedBy(ownerId: string): Promise<number> {
     let removed = 0;
     for (const [id, record] of this.records) {
       if (record.ownerId === ownerId) {
@@ -89,7 +114,19 @@ export class MemoryRepository<T extends OwnedRecord> implements Repository<T> {
         removed += 1;
       }
     }
-    return Promise.resolve(removed);
+    return removed;
+  }
+
+  /** Makes the owner's expiring records permanent. */
+  async keepAllOwnedBy(ownerId: string): Promise<number> {
+    let kept = 0;
+    for (const [id, record] of this.records) {
+      if (record.ownerId === ownerId && record.expiresAt !== null && this.isLive(record)) {
+        this.records.set(id, { ...record, expiresAt: null });
+        kept += 1;
+      }
+    }
+    return kept;
   }
 }
 
@@ -185,6 +222,8 @@ export function createMemoryStore(options: MemoryRepositoryOptions = {}): Store 
   return {
     kind: 'memory',
     users: new MemoryUserRepository(options),
+    deals: new MemoryRepository<SavedDeal>(options),
+    properties: new MemoryRepository<Property>(options),
     ping: () => Promise.resolve(),
     close: () => Promise.resolve(),
   };

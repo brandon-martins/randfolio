@@ -158,7 +158,7 @@ A high-level view of the features planned for v1.0 of the app (**Randfolio**, re
 
 **User flow**
 
-1. The user chooses **Add property** and enters its name, value, bond balance, rent and monthly costs.
+1. The user chooses **Add property** and enters its name, value, bond balance, monthly bond payment, rent and monthly costs.
 2. The user opens **My properties** to see the list.
 3. The user edits or removes a property at any time.
 

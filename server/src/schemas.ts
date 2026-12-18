@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { MAX_PASSWORD_LENGTH } from './auth/passwords.js';
 
 /** A whole number of rands within the shared limits. */
-function rands(label: string) {
+export function rands(label: string) {
   return z
     .number(`${label} must be a number.`)
     .int(`${label} must be a whole number of rands.`)
