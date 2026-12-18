@@ -12,6 +12,16 @@ import {
   type RateLimitOptions,
 } from './middleware/rateLimit.js';
 import { createAuthRouter } from './routes/auth.js';
+import { createRecordRouter } from './routes/records.js';
+import {
+  MAX_PROPERTIES,
+  MAX_SAVED_DEALS,
+  propertyPatchSchema,
+  propertySchema,
+  savedDealPatchSchema,
+  savedDealSchema,
+} from './recordSchemas.js';
+import { createRequireUser } from './middleware/session.js';
 import { createHealthRouter } from './routes/health.js';
 import type { Store } from './store/types.js';
 
@@ -50,6 +60,8 @@ export interface AppOptions {
   rateLimit?: RateLimitOptions;
   /** Where unexpected failures are recorded. */
   logger?: Logger;
+  /** Overrides how many deals and properties one user may keep; tests use small numbers. */
+  limits?: { deals?: number; properties?: number };
 }
 
 /** Largest JSON body accepted. A deal is a few hundred bytes, so this is already generous. */
@@ -65,7 +77,14 @@ export function createApp(options: AppOptions): Express {
     hasher: createPasswordHasher(authOptions.passwordParams),
     tokens: createTokenService({ secret: authOptions.jwtSecret, ...clock }),
     ...clock,
+    onGuestUpgrade: async (userId) => {
+      await Promise.all([
+        options.store.deals.keepAllOwnedBy(userId),
+        options.store.properties.keepAllOwnedBy(userId),
+      ]);
+    },
   });
+  const requireUser = createRequireUser(auth);
   const app = express();
 
   app.use(helmet());
@@ -87,6 +106,29 @@ export function createApp(options: AppOptions): Express {
       secureCookies: authOptions.secureCookies ?? false,
       guestLimit: authOptions.guestLimit ?? DEFAULT_GUEST_RATE_LIMIT,
       credentialsLimit: authOptions.credentialsLimit ?? DEFAULT_CREDENTIALS_RATE_LIMIT,
+    }),
+  );
+
+  app.use(
+    '/api/deals',
+    createRecordRouter({
+      repository: options.store.deals,
+      requireUser,
+      createSchema: savedDealSchema,
+      changeSchema: savedDealPatchSchema,
+      limit: options.limits?.deals ?? MAX_SAVED_DEALS,
+      names: { singular: 'deal', plural: 'deals' },
+    }),
+  );
+  app.use(
+    '/api/properties',
+    createRecordRouter({
+      repository: options.store.properties,
+      requireUser,
+      createSchema: propertySchema,
+      changeSchema: propertyPatchSchema,
+      limit: options.limits?.properties ?? MAX_PROPERTIES,
+      names: { singular: 'property', plural: 'properties' },
     }),
   );
 

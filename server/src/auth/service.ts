@@ -67,6 +67,11 @@ export interface AuthServiceOptions {
   tokens: TokenService;
   /** Supplies the current time; tests move it. */
   now?: () => Date;
+  /**
+   * Called with a guest's id just before the guest becomes an account, to make everything the
+   * guest owns permanent. It must be safe to call twice.
+   */
+  onGuestUpgrade?: (userId: string) => Promise<void>;
 }
 
 /** Builds the auth service. */
@@ -99,7 +104,13 @@ export function createAuthService(options: AuthServiceOptions): AuthService {
         passwordHash: await hasher.hash(credentials.password),
       };
       try {
-        const upgraded = current?.isGuest ? await users.convertGuest(current.id, account) : null;
+        let upgraded: UserRecord | null = null;
+        if (current?.isGuest) {
+          // Checked first so a refused registration leaves the guest's records expiring.
+          if (await users.findByEmail(credentials.email)) throw emailTaken();
+          await options.onGuestUpgrade?.(current.id);
+          upgraded = await users.convertGuest(current.id, account);
+        }
         return sessionFor(upgraded ?? (await users.createAccount(account)));
       } catch (error) {
         if (error instanceof DuplicateEmailError) throw emailTaken();

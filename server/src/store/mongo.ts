@@ -1,4 +1,6 @@
 import mongoose, { Schema, type Model, type Types } from 'mongoose';
+import { createOwnedModel, MongoRepository, OBJECT_ID } from './mongoRepository.js';
+import type { Property, SavedDeal } from './records.js';
 import type { Store } from './types.js';
 import {
   DuplicateEmailError,
@@ -42,7 +44,6 @@ userSchema.index(
 // MongoDB deletes a guest when its date passes. Accounts have no date, so they are never touched.
 userSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-const OBJECT_ID = /^[0-9a-f]{24}$/i;
 const DUPLICATE_KEY = 11000;
 
 function isDuplicateKey(error: unknown): boolean {
@@ -137,21 +138,60 @@ export class MongoUserRepository implements UserRepository {
   }
 }
 
-/** Connects to MongoDB, builds the indexes and returns the store. Rejects if it cannot connect. */
-export async function createMongoStore(uri: string): Promise<Store> {
-  const connection = await mongoose
+const money = { type: Number, required: true };
+
+const dealFields = {
+  name: { type: String, required: true },
+  inputs: {
+    purchasePrice: money,
+    deposit: money,
+    interestRate: money,
+    termYears: money,
+    monthlyRent: money,
+    monthlyCosts: money,
+    otherBuyingCosts: money,
+  },
+  assumptions: {
+    rentGrowth: money,
+    costInflation: money,
+    appreciation: money,
+    rateRisePoints: money,
+  },
+};
+
+const propertyFields = {
+  name: { type: String, required: true },
+  value: money,
+  bondBalance: money,
+  monthlyBondPayment: money,
+  monthlyRent: money,
+  monthlyCosts: money,
+};
+
+/** Opens a connection that filters out query operators hidden in values. */
+export function openConnection(uri: string): Promise<mongoose.Connection> {
+  return mongoose
     .createConnection(uri, {
       serverSelectionTimeoutMS: 5000,
       // Turns a smuggled query operator in a value into a plain equality match.
       sanitizeFilter: true,
     })
     .asPromise();
-  const model = connection.model<UserDocument>('User', userSchema);
-  // Waits for the unique and expiry indexes, so no request runs before they exist.
-  await model.init();
+}
+
+/** Connects to MongoDB, builds the indexes and returns the store. Rejects if it cannot connect. */
+export async function createMongoStore(uri: string): Promise<Store> {
+  const connection = await openConnection(uri);
+  const userModel = connection.model<UserDocument>('User', userSchema);
+  const dealModel = createOwnedModel(connection, 'Deal', dealFields);
+  const propertyModel = createOwnedModel(connection, 'Property', propertyFields);
+  // Waits for the unique, lookup and expiry indexes, so no request runs before they exist.
+  await Promise.all([userModel.init(), dealModel.init(), propertyModel.init()]);
   return {
     kind: 'mongodb',
-    users: new MongoUserRepository(model),
+    users: new MongoUserRepository(userModel),
+    deals: new MongoRepository<SavedDeal>(dealModel),
+    properties: new MongoRepository<Property>(propertyModel),
     ping: async () => {
       const db = connection.db;
       if (!db) throw new Error('The MongoDB connection is not open.');

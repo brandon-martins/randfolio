@@ -21,16 +21,26 @@ export interface TestAppOptions {
   rateLimit?: RateLimitOptions;
   /** Where failures go; silent by default. */
   logger?: Logger;
+  /** The clock for sign-in and for the default store, so a test can move both together. */
+  now?: () => Date;
+  /** Smaller caps on deals and properties. */
+  limits?: { deals?: number; properties?: number };
 }
 
 /** Builds the real app on an in-memory store with cheap hashing. */
 export function buildTestApp(options: TestAppOptions = {}): { app: Express; store: Store } {
-  const store = options.store ?? createMemoryStore();
+  const store = options.store ?? createMemoryStore(options.now ? { now: options.now } : {});
   const app = createApp({
     store,
     logger: options.logger ?? silentLogger,
     ...(options.rateLimit ? { rateLimit: options.rateLimit } : {}),
-    auth: { jwtSecret: TEST_SECRET, passwordParams: CHEAP_SCRYPT, ...options.auth },
+    ...(options.limits ? { limits: options.limits } : {}),
+    auth: {
+      jwtSecret: TEST_SECRET,
+      passwordParams: CHEAP_SCRYPT,
+      ...(options.now ? { now: options.now } : {}),
+      ...options.auth,
+    },
   });
   return { app, store };
 }

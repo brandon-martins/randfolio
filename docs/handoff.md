@@ -4,20 +4,20 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 
 ## Status
 
-| Item | State                                                                                                                                     |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Spec | Draft 6, kept in step with the code.                                                                                                      |
-| Name | Randfolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.       |
-| Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14). |
-| Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4). No client yet.                        |
+| Item | State                                                                                                                                                 |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spec | Draft 7, kept in step with the code.                                                                                                                  |
+| Name | Randfolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.                   |
+| Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14).             |
+| Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4), saved deals and properties (PR 5). No client yet. |
 
 | PR  | Scope                                                          | State     |
 | --- | -------------------------------------------------------------- | --------- |
 | 1   | Foundation: tooling, CI, spec, contributing rules              | Merged    |
 | 2   | Calculation module, SA cost tables and tests                   | Merged    |
 | 3   | API foundation, validation, mock store                         | Merged    |
-| 4   | Guests and accounts                                            | In review |
-| 5   | Saved deals and portfolio CRUD                                 | Planned   |
+| 4   | Guests and accounts                                            | Merged    |
+| 5   | Saved deals and portfolio CRUD                                 | In review |
 | 6   | Client: calculator and charts                                  | Planned   |
 | 7   | Compare, rate stress test, dashboard, CSV export               | Planned   |
 | 8   | Vercel deploy, screenshots, README, Lighthouse, project record | Planned   |
@@ -66,7 +66,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - A peer-dependency conflict between ESLint and its TypeScript plugins breaks a plain `npm install`. Use matching major versions rather than `--legacy-peer-deps`.
 - Do not label a number with a meaning it does not have (for example, counting new sign-ups as "active users").
 
-## Server notes (read before PR 5)
+## Server notes (read before PR 6)
 
 - **Run it:** copy `server/.env.example` to `server/.env`, then `npm run build -w core` and `npm run dev -w server`. With `USE_MOCK_DATA=true` no database or secret is needed. Without it, `MONGODB_URI` and a `JWT_SECRET` of 32 or more characters are required and the server refuses to start without them. The health check is `GET /api/health`.
 - **Core is consumed through `dist`.** Build it first when running a server script alone. `npm run verify` already builds before it typechecks and tests.
@@ -74,15 +74,16 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - **Validation:** schemas in `server/src/schemas.ts` are strict. A test keeps the deal and assumption schemas in step with `checkDealInputs` and `checkAssumptions`. Use `idSchema` for ids in URLs. Never spread `req.body` into a store call.
 - **Auth (PR 4):** `POST /api/auth/guest`, `register`, `login`, `logout` and `GET /api/auth/me`. The session is an HttpOnly cookie holding a signed token. Put `createRequireUser(auth)` in front of any route that needs a user and read the user with `currentUser(res)`. Registering while signed in as a guest upgrades that user in place, so the id, and anything owned by it, is kept.
 - **Writes must be JSON.** Every POST, PUT, PATCH and DELETE needs `Content-Type: application/json`, even with no body. The client must send it (for example `fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })`). It is the cross-site request defence.
-- **Guest data (PR 5 must do this):** the user row of a guest expires, but records owned by a guest do not yet. Give every guest-owned record an `expiresAt` with its own TTL index, clear it when the guest registers, and have reads ignore records past their date. `removeAllOwnedBy` exists for cleanup.
-- **Stores:** `Repository<T>` is the owner-scoped interface and `MemoryRepository` implements it. The MongoDB version of that generic repository does not exist yet; PR 5 adds it with the first record kind and must pass the same behaviour tests. `UserRepository` has a memory and a MongoDB implementation that share one contract test (`tests/support/userRepositoryContract.ts`).
+- **Saved records (PR 5):** `/api/deals` and `/api/properties` each give GET list, POST, GET, PATCH and DELETE by id, all behind `createRequireUser`. Both come from one `createRecordRouter` in `routes/records.ts`. A deal is `{ name, inputs, assumptions }` and a property is `{ name, value, bondBalance, monthlyBondPayment, monthlyRent, monthlyCosts }`; the schemas are in `recordSchemas.ts`. Responses carry `id`, `createdAt`, `updatedAt` and `expiresAt` but never `ownerId`. The cap is 50 of each kind per user (409 `LIMIT_REACHED`). The cap check is not atomic.
+- **Guest data:** every record has `expiresAt`, a date for guest-owned records and `null` otherwise, with a TTL index. Reads treat an expired record as missing. Registering a guest runs `keepAllOwnedBy` on both kinds through `onGuestUpgrade` in `createApp`, which clears `expiresAt`. If that works but the user update then fails, the records stay permanent but orphaned.
+- **Stores:** `Repository<T>` is the owner-scoped interface. `MemoryRepository` and `MongoRepository` (`store/mongoRepository.ts`, built with `createOwnedModel`) share one contract test (`tests/support/repositoryContract.ts`). `UserRepository` has its own memory and MongoDB pair and contract test. A new record kind needs a type in `store/records.ts`, a field list in `store/mongo.ts`, schemas, and one `createRecordRouter` call.
 - **MongoDB tests** run only when `MONGODB_URI_TEST` is set (CI sets it). Locally: `docker run -d -p 27017:27017 mongo:8`, then in PowerShell `$env:MONGODB_URI_TEST = 'mongodb://localhost:27017'`. Each run uses its own database and drops it afterwards.
 - **Rate limits** are per process: a general one, and tighter ones for guests (20 an hour), registrations and failed sign-ins (10 per 15 minutes).
 - **Deploy (PR 8):** set Express `trust proxy` for Vercel so the limiters see real client addresses, set `NODE_ENV=production` so the cookie is Secure, set `MONGODB_URI` and `JWT_SECRET` in Vercel, and add the `api/` entry that calls `createApp`. Reuse one MongoDB connection across serverless invocations.
 
 ## Next action
 
-Build PR 5: saved deals and portfolio CRUD. Add the generic MongoDB `Repository<T>` and the deal and property record types with strict Zod schemas (name, `dealInputsSchema`, `assumptionsSchema`); routes behind `createRequireUser`; a sensible cap per user; guest-owned records that expire and become permanent on registration (see "Guest data" above); and tests for owner isolation through the routes, not only the repository.
+Build PR 6: the client (React 19, Vite, Tailwind 4) with the calculator and charts. It calls the PR 4 and PR 5 endpoints, so send `Content-Type: application/json` on every write and handle the 409 `LIMIT_REACHED` error. Ask before adding a charting library, and record the choice in the spec.
 
 ## Keeping this file current
 
