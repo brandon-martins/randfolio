@@ -5,7 +5,10 @@ import { createTokenService } from '../src/auth/tokens.js';
 import { SESSION_COOKIE } from '../src/middleware/session.js';
 import { buildTestApp, TEST_SECRET, type TestAppOptions } from './support/app.js';
 
-const START = new Date('2026-12-14T10:00:00.000Z');
+// The cookie jar in these tests runs on the real clock and drops a cookie once its Expires date
+// has passed, so the fake clock must start at the real time. A fixed date goes stale and breaks
+// the tests. Whole seconds, because a cookie's Expires date has no milliseconds.
+const START = new Date(Math.floor(Date.now() / 1000) * 1000);
 const PASSWORD = 'a long enough password';
 
 function setup(options: TestAppOptions = {}) {
