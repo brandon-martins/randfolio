@@ -28,8 +28,8 @@ The client arrives in a later pull request; see the build plan in [`spec.md`](./
 2. Create a branch: `feat/...`, `fix/...`, `perf/...`, `refactor/...`, `docs/...`, `test/...`, `build/...`, `ci/...` or `chore/...`.
 3. Make **one concern per branch**. Commit as often as you like on the branch: the pull request is squash-merged, so only its title and description reach `main`.
 4. Run `npm run verify` and fix anything it reports.
-5. Open a pull request. The template lists what to include.
-6. Wait for CI to pass, then **squash and merge** and delete the branch.
+5. Open a pull request. Replace the template's comments with real text under Summary, Why and How to verify, and tick the Checklist boxes that apply.
+6. Wait for CI to pass, then **squash and merge**. In the merge box keep the title and use only the commit body as the extended description, not the pre-filled list of commit messages. Delete the branch.
 
 Nothing is pushed directly to `main`; a repository ruleset enforces it.
 
