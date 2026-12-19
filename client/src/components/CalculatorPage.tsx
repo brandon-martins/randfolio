@@ -14,6 +14,7 @@ import {
 import { AssumptionsPanel } from './AssumptionsPanel';
 import { NumberField } from './NumberField';
 import { Projection } from './Projection';
+import { CashFlowBreakdown } from './CashFlowBreakdown';
 import { Results } from './Results';
 
 /** What each deal field is called, and its unit. */
@@ -69,7 +70,7 @@ export function CalculatorPage({ today = new Date() }: CalculatorPageProps) {
           onSubmit={(event) => {
             event.preventDefault();
           }}
-          className="space-y-4 rounded-md border border-slate-300 bg-slate-50 p-4"
+          className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"
         >
           <h2 className="text-xl font-semibold">The deal</h2>
           <p className="text-sm text-slate-800">
@@ -115,10 +116,15 @@ export function CalculatorPage({ today = new Date() }: CalculatorPageProps) {
                     )
                     .join(', ')}.`}
             </p>
+            <CashFlowBreakdown
+              monthlyRent={form.inputs.monthlyRent}
+              monthlyCosts={form.inputs.monthlyCosts}
+              result={analysis}
+            />
             <Projection rows={analysis.projection} />
           </>
         ) : (
-          <div role="status" className="rounded-md border border-slate-300 bg-white p-6">
+          <div role="status" className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
             <h2 className="text-xl font-semibold">Results</h2>
             <p className="mt-2">Fix the highlighted fields to see the results.</p>
           </div>

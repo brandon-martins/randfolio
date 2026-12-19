@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/randfolio-mark.svg" alt="Randfolio logo" width="72"></p>
+
 # Randfolio
 
 > Your property. Your numbers. Your wealth.
@@ -5,6 +7,8 @@
 A South African property-investment analyser. Enter a price, costs and rent to see the real cash needed, yields, monthly cash flow and a 20-year projection, then save and compare deals and track the properties you own.
 
 **Status:** early build. The specification, the calculation module, the API (guests, accounts, saved deals and properties) and the calculator page are in place; the rest of the application arrives in the pull requests listed in the build plan.
+
+![The calculator on a desktop screen](docs/screenshots/calculator-desktop.png)
 
 Planned address: [randfolio.brandonmartins.co.za](https://randfolio.brandonmartins.co.za/)
 

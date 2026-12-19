@@ -6,21 +6,24 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 
 | Item | State                                                                                                                                                                          |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Spec | Draft 8, kept in step with the code.                                                                                                                                           |
+| Spec | Draft 9, kept in step with the code.                                                                                                                                           |
 | Name | Randfolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.                                            |
 | Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14).                                      |
 | Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4), saved deals and properties (PR 5); `client/` calculator and charts (PR 6). |
 
-| PR  | Scope                                                          | State     |
-| --- | -------------------------------------------------------------- | --------- |
-| 1   | Foundation: tooling, CI, spec, contributing rules              | Merged    |
-| 2   | Calculation module, SA cost tables and tests                   | Merged    |
-| 3   | API foundation, validation, mock store                         | Merged    |
-| 4   | Guests and accounts                                            | Merged    |
-| 5   | Saved deals and portfolio CRUD                                 | Merged    |
-| 6   | Client: calculator and charts                                  | In review |
-| 7   | Compare, rate stress test, dashboard, CSV export               | Planned   |
-| 8   | Vercel deploy, screenshots, README, Lighthouse, project record | Planned   |
+| PR  | Scope                                                            | State     |
+| --- | ---------------------------------------------------------------- | --------- |
+| 1   | Foundation: tooling, CI, spec, contributing rules                | Merged    |
+| 2   | Calculation module, SA cost tables and tests                     | Merged    |
+| 3   | API foundation, validation, mock store                           | Merged    |
+| 4   | Guests and accounts                                              | Merged    |
+| 5   | Saved deals and portfolio CRUD                                   | Merged    |
+| 6   | Client: calculator and charts                                    | Merged    |
+| 7   | Design pass: light theme, result layout, value-bond-equity chart | In review |
+| 8   | Sign-in screens and saving deals                                 | Planned   |
+| 9   | Compare and rate stress test                                     | Planned   |
+| 10  | My properties, dashboard, CSV export                             | Planned   |
+| 11  | Vercel deploy, README, Lighthouse, project record                | Planned   |
 
 ## Before PR 1
 
@@ -73,7 +76,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - A peer-dependency conflict between ESLint and its TypeScript plugins breaks a plain `npm install`. Use matching major versions rather than `--legacy-peer-deps`.
 - Do not label a number with a meaning it does not have (for example, counting new sign-ups as "active users").
 
-## Server notes (read before PR 7)
+## Server notes (read before PR 8)
 
 - **Run it:** copy `server/.env.example` to `server/.env`, then `npm run build -w core` and `npm run dev -w server`. With `USE_MOCK_DATA=true` no database or secret is needed. Without it, `MONGODB_URI` and a `JWT_SECRET` of 32 or more characters are required and the server refuses to start without them. The health check is `GET /api/health`.
 - **Core is consumed through `dist`.** Build it first when running a server script alone. `npm run verify` already builds before it typechecks and tests.
@@ -86,20 +89,22 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - **Stores:** `Repository<T>` is the owner-scoped interface. `MemoryRepository` and `MongoRepository` (`store/mongoRepository.ts`, built with `createOwnedModel`) share one contract test (`tests/support/repositoryContract.ts`). `UserRepository` has its own memory and MongoDB pair and contract test. A new record kind needs a type in `store/records.ts`, a field list in `store/mongo.ts`, schemas, and one `createRecordRouter` call.
 - **MongoDB tests** run only when `MONGODB_URI_TEST` is set (CI sets it). Locally: `docker run -d -p 27017:27017 mongo:8`, then in PowerShell `$env:MONGODB_URI_TEST = 'mongodb://localhost:27017'`. Each run uses its own database and drops it afterwards.
 - **Rate limits** are per process: a general one, and tighter ones for guests (20 an hour), registrations and failed sign-ins (10 per 15 minutes).
-- **Deploy (PR 8):** set Express `trust proxy` for Vercel so the limiters see real client addresses, set `NODE_ENV=production` so the cookie is Secure, set `MONGODB_URI` and `JWT_SECRET` in Vercel, and add the `api/` entry that calls `createApp`. Reuse one MongoDB connection across serverless invocations.
+- **Deploy (PR 11):** set Express `trust proxy` for Vercel so the limiters see real client addresses, set `NODE_ENV=production` so the cookie is Secure, set `MONGODB_URI` and `JWT_SECRET` in Vercel, and add the `api/` entry that calls `createApp`. Reuse one MongoDB connection across serverless invocations.
 
 ## Client notes (PR 6)
 
-- **Run it:** `npm run build -w core`, then `npm run dev -w client` (Vite, usually `http://localhost:5173`). The calculator needs no server. PR 7 will need a Vite `/api` proxy to the API on port 3001.
+- **Run it:** `npm run build -w core`, then `npm run dev -w client` (Vite, usually `http://localhost:5173`). The calculator needs no server. PR 8 will need a Vite `/api` proxy to the API on port 3001.
 - **Layout:** `client/src/lib` holds `parse.ts` (typed text to numbers), `format.ts` (rands, percent, months, dates) and `form.ts` (reads the form and maps the core's problem messages to fields). `client/src/components` holds the page, the results, the assumptions panel, the projection and its lazy-loaded chart.
 - **Shared rules:** the form calls `checkDealInputs` and `checkAssumptions` from core, and a test checks that every message they can produce lands on a field. If core adds a check or changes a message, update `MESSAGE_FIELDS` in `form.ts`.
 - **Tests:** Vitest with jsdom and Testing Library. Testing Library turns no-break spaces into plain ones before matching, so tests that look for rand amounts do the same. Anything that depends on today's date takes a `today` prop; never rely on the real clock in a test.
 - **Charts:** Recharts, lazy-loaded (`Projection.tsx`). Keep what both files need (such as `chartViews.ts`) out of `ProjectionChart.tsx`, or the chart stops being a separate download.
-- **Checked visually** on 2026-12-18 in headless Chrome at 1280 and 500 pixels wide. Not yet checked: a real phone, Safari, a screen reader, and Lighthouse (PR 8).
+- **Look and feel (PR 7):** colours are tokens in `client/src/index.css` (`brand`, `value`, `bond`, `equity`, `canvas`), with the chart copies in `components/chartColors.ts`; change both together. Panels use the `Card` component or the same `rounded-2xl` ring classes. Chart views are in `components/chartViews.ts`. Screenshots are in `docs/screenshots/` and should be retaken when the layout changes.
+- **Logo:** `components/Logo.tsx` draws the mark in the current text colour, so it can be recoloured with a class. The favicon and touch icon are in `client/public/`, and the standalone mark is `docs/brand/randfolio-mark.svg`. The owner holds the original artwork.
+- **Checked visually** on 2026-12-19 in headless Chrome at 1280 and 500 pixels wide. Not yet checked: a real phone, Safari, a screen reader, and Lighthouse (PR 8).
 
 ## Next action
 
-Build PR 7: compare two saved deals, the interest-rate stress test (`stressTest` already exists in core), the portfolio dashboard and CSV export. This is the first PR that signs users in, so it also needs the guest, register, log in and log out screens, the navigation links for My deals, My properties and the dashboard, a Vite `/api` proxy, and the Save deal button. It is large, so say first whether to split it (for example account screens and saving first, then compare and the dashboard).
+Build PR 8: the sign-in screens and saving deals. Add a Vite `/api` proxy to the API on port 3001, a client for the PR 4 and PR 5 endpoints (send `Content-Type: application/json` on every write, handle the 409 `LIMIT_REACHED` error), the guest, register, log in and log out screens, the My deals page with open and delete, and a Save deal button on the calculator. Then PR 9 (compare and the stress test) and PR 10 (properties and dashboard).
 
 ## Keeping this file current
 

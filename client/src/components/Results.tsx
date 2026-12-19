@@ -13,9 +13,9 @@ export interface ResultsProps {
 /** One headline figure with its label and a short explanation. */
 function Tile(props: { label: string; value: string; note?: string }) {
   return (
-    <div className="rounded-md border border-slate-300 bg-white p-4">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
       <dt className="text-sm text-slate-700">{props.label}</dt>
-      <dd className="mt-1 text-2xl font-semibold text-slate-900">{props.value}</dd>
+      <dd className="mt-1 text-3xl font-bold text-slate-900">{props.value}</dd>
       {props.note ? <p className="mt-1 text-xs text-slate-700">{props.note}</p> : null}
     </div>
   );
@@ -45,6 +45,7 @@ export function Results({ inputs, result }: ResultsProps) {
     ['Your other buying costs', costs.otherBuyingCosts],
   ];
 
+  const positive = result.monthlyCashFlow > 0;
   return (
     <section aria-labelledby="results-heading">
       <h2 id="results-heading" className="text-xl font-semibold">
@@ -54,16 +55,24 @@ export function Results({ inputs, result }: ResultsProps) {
         Monthly cash flow {formatRand(result.monthlyCashFlow)}. Cash needed{' '}
         {formatRand(result.cashInvested)}.
       </p>
-      <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="mt-3 grid grid-cols-2 gap-3">
+        <div
+          className={`rounded-2xl p-6 col-span-2 ${
+            positive
+              ? 'bg-emerald-50 ring-1 ring-emerald-200'
+              : 'bg-brand-soft ring-1 ring-indigo-200'
+          }`}
+        >
+          <dt className="text-sm font-medium text-slate-800">Monthly cash flow</dt>
+          <dd className="mt-1 text-5xl font-bold tracking-tight text-slate-900">
+            {formatRand(result.monthlyCashFlow)}
+          </dd>
+          <p className="mt-2 text-slate-800">{cashFlowNote(result.monthlyCashFlow)}</p>
+        </div>
         <Tile
           label="Cash needed"
           value={formatRand(result.cashInvested)}
           note={`Deposit ${formatRand(inputs.deposit)} plus buying costs ${formatRand(costs.total)}.`}
-        />
-        <Tile
-          label="Monthly cash flow"
-          value={formatRand(result.monthlyCashFlow)}
-          note={cashFlowNote(result.monthlyCashFlow)}
         />
         <Tile
           label="Monthly bond payment"
@@ -88,7 +97,7 @@ export function Results({ inputs, result }: ResultsProps) {
         <Tile label="Cash needed is earned back in" value={breakEven} />
       </dl>
 
-      <details className="mt-4 rounded-md border border-slate-300 bg-white p-4">
+      <details className="mt-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
         <summary className="cursor-pointer font-medium">Where the buying costs come from</summary>
         <table className="mt-3 w-full text-sm">
           <caption className="sr-only">Buying costs in rands</caption>

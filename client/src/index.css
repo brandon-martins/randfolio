@@ -2,8 +2,18 @@
 
 @theme {
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --color-brand: #1d4ed8;
-  --color-brand-dark: #1e3a8a;
+  --color-canvas: #f5f6fb;
+  --color-brand: #4f46e5;
+  --color-brand-dark: #3730a3;
+  --color-brand-soft: #eef0ff;
+  /*
+   * One colour per money measure, the same in every chart and table. The three were checked
+   * together for colour-blind separation, and the chart also tells them apart by line style.
+   * The same hex values live in components/chartColors.ts.
+   */
+  --color-value: #4f46e5;
+  --color-bond: #b45309;
+  --color-equity: #15803d;
 }
 
 /* A visible focus ring on every control, for keyboard users. */

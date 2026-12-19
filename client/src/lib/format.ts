@@ -9,9 +9,10 @@ export function formatRand(amount: number): string {
   return `${sign}R${digits}`;
 }
 
-/** Formats a percentage with two decimals, for example 8.25%. */
+/** Formats a percentage with two decimals, for example 8.25%, with a true minus sign. */
 export function formatPercent(value: number): string {
-  return `${value.toFixed(2)}%`;
+  const text = Math.abs(value).toFixed(2);
+  return `${value < 0 && Number(text) > 0 ? '\u2212' : ''}${text}%`;
 }
 
 /** Describes a number of months as years and months, for example "3 years 4 months". */

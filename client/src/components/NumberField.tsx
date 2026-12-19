@@ -34,8 +34,8 @@ export function NumberField(props: NumberFieldProps) {
         {label}
       </label>
       <div
-        className={`mt-1 flex items-center rounded-md border bg-white ${
-          error ? 'border-red-700' : 'border-slate-400'
+        className={`mt-1 flex items-center rounded-xl border bg-slate-50 focus-within:bg-white ${
+          error ? 'border-red-700' : 'border-slate-300'
         }`}
       >
         {prefix ? <span className="whitespace-nowrap pl-3 text-slate-700">{prefix}</span> : null}
@@ -50,7 +50,7 @@ export function NumberField(props: NumberFieldProps) {
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className="min-h-11 w-full min-w-0 rounded-md bg-transparent px-3 py-2 text-slate-900"
+          className="min-h-11 w-full min-w-0 rounded-xl bg-transparent px-3 py-2 text-lg font-medium text-slate-900"
         />
         {suffix ? <span className="whitespace-nowrap pr-3 text-slate-700">{suffix}</span> : null}
       </div>
