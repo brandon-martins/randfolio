@@ -29,6 +29,7 @@
   },
   "workspaces": [
     "core",
-    "server"
+    "server",
+    "client"
   ]
 }

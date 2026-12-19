@@ -1,0 +1,118 @@
+import type { DealInputs, DealResult } from '@randfolio/core';
+import { PROJECTION_YEARS } from '@randfolio/core';
+import { formatMonths, formatPercent, formatRand } from '../lib/format';
+
+/** The properties of the results summary. */
+export interface ResultsProps {
+  /** The deal that was analysed. */
+  inputs: DealInputs;
+  /** What the analysis produced. */
+  result: DealResult;
+}
+
+/** One headline figure with its label and a short explanation. */
+function Tile(props: { label: string; value: string; note?: string }) {
+  return (
+    <div className="rounded-md border border-slate-300 bg-white p-4">
+      <dt className="text-sm text-slate-700">{props.label}</dt>
+      <dd className="mt-1 text-2xl font-semibold text-slate-900">{props.value}</dd>
+      {props.note ? <p className="mt-1 text-xs text-slate-700">{props.note}</p> : null}
+    </div>
+  );
+}
+
+/** Says in words what the monthly cash flow means, so the meaning never rests on a colour. */
+function cashFlowNote(monthly: number): string {
+  if (monthly > 0) return 'The deal puts money in your pocket each month.';
+  if (monthly < 0) return 'You pay this much towards the deal each month.';
+  return 'The deal exactly pays for itself each month.';
+}
+
+/** The numbers that answer "does this deal work?", with the cost breakdown underneath. */
+export function Results({ inputs, result }: ResultsProps) {
+  const costs = result.buyingCosts;
+  const breakEven =
+    result.breakEvenMonths === null
+      ? `Not within ${PROJECTION_YEARS} years`
+      : formatMonths(result.breakEvenMonths);
+  const lines: [string, number][] = [
+    ['Transfer duty (SARS)', costs.transferDuty],
+    ['Transfer attorney fee, incl. VAT', costs.transferAttorneyFee],
+    ['Deeds Office fee, transfer', costs.transferDeedsFee],
+    ['Bond attorney fee, incl. VAT', costs.bondAttorneyFee],
+    ['Deeds Office fee, bond', costs.bondDeedsFee],
+    ['Lodgement fees', costs.lodgementFees],
+    ['Your other buying costs', costs.otherBuyingCosts],
+  ];
+
+  return (
+    <section aria-labelledby="results-heading">
+      <h2 id="results-heading" className="text-xl font-semibold">
+        Results
+      </h2>
+      <p className="sr-only" aria-live="polite">
+        Monthly cash flow {formatRand(result.monthlyCashFlow)}. Cash needed{' '}
+        {formatRand(result.cashInvested)}.
+      </p>
+      <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Tile
+          label="Cash needed"
+          value={formatRand(result.cashInvested)}
+          note={`Deposit ${formatRand(inputs.deposit)} plus buying costs ${formatRand(costs.total)}.`}
+        />
+        <Tile
+          label="Monthly cash flow"
+          value={formatRand(result.monthlyCashFlow)}
+          note={cashFlowNote(result.monthlyCashFlow)}
+        />
+        <Tile
+          label="Monthly bond payment"
+          value={formatRand(result.monthlyBond)}
+          note={`On ${formatRand(result.loanAmount)} at ${formatPercent(result.analysedRate)}.`}
+        />
+        <Tile label="Gross yield" value={formatPercent(result.grossYieldPercent)} />
+        <Tile
+          label="Net yield"
+          value={formatPercent(result.netYieldPercent)}
+          note="Before the bond."
+        />
+        <Tile
+          label="Cash-on-cash return"
+          value={
+            result.cashOnCashPercent === null
+              ? 'Not available'
+              : formatPercent(result.cashOnCashPercent)
+          }
+          note="First-year cash flow divided by cash needed."
+        />
+        <Tile label="Cash needed is earned back in" value={breakEven} />
+      </dl>
+
+      <details className="mt-4 rounded-md border border-slate-300 bg-white p-4">
+        <summary className="cursor-pointer font-medium">Where the buying costs come from</summary>
+        <table className="mt-3 w-full text-sm">
+          <caption className="sr-only">Buying costs in rands</caption>
+          <tbody>
+            {lines.map(([label, amount]) => (
+              <tr key={label} className="border-t border-slate-200">
+                <th scope="row" className="py-2 pr-4 text-left font-normal">
+                  {label}
+                </th>
+                <td className="py-2 text-right">{formatRand(amount)}</td>
+              </tr>
+            ))}
+            <tr className="border-t-2 border-slate-400 font-semibold">
+              <th scope="row" className="py-2 pr-4 text-left">
+                Total buying costs
+              </th>
+              <td className="py-2 text-right">{formatRand(costs.total)}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="mt-2 text-xs text-slate-700">
+          Bond registration and legal costs are estimates. Ask your attorney for a quote.
+        </p>
+      </details>
+    </section>
+  );
+}

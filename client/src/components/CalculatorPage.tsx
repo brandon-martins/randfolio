@@ -1,0 +1,129 @@
+import { useMemo, useState } from 'react';
+import { analyseDeal, DEFAULT_ASSUMPTIONS } from '@randfolio/core';
+import {
+  DEAL_FIELDS,
+  DEFAULT_ASSUMPTION_TEXT,
+  EXAMPLE_DEAL,
+  changedAssumptions,
+  readForm,
+  type AssumptionField,
+  type AssumptionText,
+  type DealField,
+  type DealText,
+} from '../lib/form';
+import { AssumptionsPanel } from './AssumptionsPanel';
+import { NumberField } from './NumberField';
+import { Projection } from './Projection';
+import { Results } from './Results';
+
+/** What each deal field is called, and its unit. */
+const FIELD_LABELS: Record<
+  DealField,
+  { label: string; prefix?: string; suffix?: string; hint?: string; decimal?: boolean }
+> = {
+  purchasePrice: { label: 'Purchase price', prefix: 'R' },
+  deposit: { label: 'Deposit', prefix: 'R', hint: 'The cash you pay towards the price.' },
+  interestRate: {
+    label: 'Bond interest rate',
+    suffix: '% a year',
+    hint: 'Starts at the prime rate. Change it to the rate you are quoted.',
+    decimal: true,
+  },
+  termYears: { label: 'Bond term', suffix: 'years' },
+  monthlyRent: { label: 'Monthly rent', prefix: 'R' },
+  monthlyCosts: {
+    label: 'Monthly costs',
+    prefix: 'R',
+    hint: 'Rates, levies, insurance and maintenance. Leave out the bond.',
+  },
+  otherBuyingCosts: {
+    label: 'Other buying costs',
+    prefix: 'R',
+    hint: 'Optional: extras quoted by your attorney.',
+  },
+};
+
+/** The properties of the calculator page. */
+export interface CalculatorPageProps {
+  /** Today's date; tests pass a fixed one. */
+  today?: Date;
+}
+
+/** The deal calculator: a form, the results, the assumptions and the projection. */
+export function CalculatorPage({ today = new Date() }: CalculatorPageProps) {
+  const [deal, setDeal] = useState<DealText>(EXAMPLE_DEAL);
+  const [assumptions, setAssumptions] = useState<AssumptionText>(DEFAULT_ASSUMPTION_TEXT);
+
+  const form = useMemo(() => readForm(deal, assumptions), [deal, assumptions]);
+  const analysis = useMemo(
+    () => (form.inputs && form.assumptions ? analyseDeal(form.inputs, form.assumptions) : null),
+    [form],
+  );
+  const changed = form.assumptions ? changedAssumptions(form.assumptions) : [];
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
+      <div className="min-w-0 space-y-4">
+        <form
+          aria-label="Deal details"
+          onSubmit={(event) => {
+            event.preventDefault();
+          }}
+          className="space-y-4 rounded-md border border-slate-300 bg-slate-50 p-4"
+        >
+          <h2 className="text-xl font-semibold">The deal</h2>
+          <p className="text-sm text-slate-800">
+            This is an example deal. Replace each figure with your own and the results update as you
+            type.
+          </p>
+          {DEAL_FIELDS.map((field) => (
+            <NumberField
+              key={field}
+              {...FIELD_LABELS[field]}
+              value={deal[field]}
+              error={form.errors[field]}
+              onChange={(value) => {
+                setDeal((current) => ({ ...current, [field]: value }));
+              }}
+            />
+          ))}
+        </form>
+        <AssumptionsPanel
+          values={assumptions}
+          errors={form.errors}
+          today={today}
+          onChange={(field: AssumptionField, value: string) => {
+            setAssumptions((current) => ({ ...current, [field]: value }));
+          }}
+          onReset={() => {
+            setAssumptions(DEFAULT_ASSUMPTION_TEXT);
+          }}
+        />
+      </div>
+
+      <div className="min-w-0 space-y-8">
+        {form.inputs && form.assumptions && analysis ? (
+          <>
+            <Results inputs={form.inputs} result={analysis} />
+            <p className="text-sm text-slate-800" data-testid="assumptions-used">
+              {changed.length === 0
+                ? 'Projection assumptions: the defaults.'
+                : `Projection assumptions changed from the defaults: ${changed
+                    .map(
+                      (field) =>
+                        `${field} ${form.assumptions?.[field]} (default ${DEFAULT_ASSUMPTIONS[field]})`,
+                    )
+                    .join(', ')}.`}
+            </p>
+            <Projection rows={analysis.projection} />
+          </>
+        ) : (
+          <div role="status" className="rounded-md border border-slate-300 bg-white p-6">
+            <h2 className="text-xl font-semibold">Results</h2>
+            <p className="mt-2">Fix the highlighted fields to see the results.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

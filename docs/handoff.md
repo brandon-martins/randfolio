@@ -4,23 +4,23 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 
 ## Status
 
-| Item | State                                                                                                                                                 |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spec | Draft 7, kept in step with the code.                                                                                                                  |
-| Name | Randfolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.                   |
-| Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14).             |
-| Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4), saved deals and properties (PR 5). No client yet. |
+| Item | State                                                                                                                                                                          |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Spec | Draft 8, kept in step with the code.                                                                                                                                           |
+| Name | Randfolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.                                            |
+| Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14).                                      |
+| Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4), saved deals and properties (PR 5); `client/` calculator and charts (PR 6). |
 
-| PR  | Scope                                                          | State   |
-| --- | -------------------------------------------------------------- | ------- |
-| 1   | Foundation: tooling, CI, spec, contributing rules              | Merged  |
-| 2   | Calculation module, SA cost tables and tests                   | Merged  |
-| 3   | API foundation, validation, mock store                         | Merged  |
-| 4   | Guests and accounts                                            | Merged  |
-| 5   | Saved deals and portfolio CRUD                                 | Merged  |
-| 6   | Client: calculator and charts                                  | Planned |
-| 7   | Compare, rate stress test, dashboard, CSV export               | Planned |
-| 8   | Vercel deploy, screenshots, README, Lighthouse, project record | Planned |
+| PR  | Scope                                                          | State     |
+| --- | -------------------------------------------------------------- | --------- |
+| 1   | Foundation: tooling, CI, spec, contributing rules              | Merged    |
+| 2   | Calculation module, SA cost tables and tests                   | Merged    |
+| 3   | API foundation, validation, mock store                         | Merged    |
+| 4   | Guests and accounts                                            | Merged    |
+| 5   | Saved deals and portfolio CRUD                                 | Merged    |
+| 6   | Client: calculator and charts                                  | In review |
+| 7   | Compare, rate stress test, dashboard, CSV export               | Planned   |
+| 8   | Vercel deploy, screenshots, README, Lighthouse, project record | Planned   |
 
 ## Before PR 1
 
@@ -73,7 +73,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - A peer-dependency conflict between ESLint and its TypeScript plugins breaks a plain `npm install`. Use matching major versions rather than `--legacy-peer-deps`.
 - Do not label a number with a meaning it does not have (for example, counting new sign-ups as "active users").
 
-## Server notes (read before PR 6)
+## Server notes (read before PR 7)
 
 - **Run it:** copy `server/.env.example` to `server/.env`, then `npm run build -w core` and `npm run dev -w server`. With `USE_MOCK_DATA=true` no database or secret is needed. Without it, `MONGODB_URI` and a `JWT_SECRET` of 32 or more characters are required and the server refuses to start without them. The health check is `GET /api/health`.
 - **Core is consumed through `dist`.** Build it first when running a server script alone. `npm run verify` already builds before it typechecks and tests.
@@ -88,9 +88,18 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - **Rate limits** are per process: a general one, and tighter ones for guests (20 an hour), registrations and failed sign-ins (10 per 15 minutes).
 - **Deploy (PR 8):** set Express `trust proxy` for Vercel so the limiters see real client addresses, set `NODE_ENV=production` so the cookie is Secure, set `MONGODB_URI` and `JWT_SECRET` in Vercel, and add the `api/` entry that calls `createApp`. Reuse one MongoDB connection across serverless invocations.
 
+## Client notes (PR 6)
+
+- **Run it:** `npm run build -w core`, then `npm run dev -w client` (Vite, usually `http://localhost:5173`). The calculator needs no server. PR 7 will need a Vite `/api` proxy to the API on port 3001.
+- **Layout:** `client/src/lib` holds `parse.ts` (typed text to numbers), `format.ts` (rands, percent, months, dates) and `form.ts` (reads the form and maps the core's problem messages to fields). `client/src/components` holds the page, the results, the assumptions panel, the projection and its lazy-loaded chart.
+- **Shared rules:** the form calls `checkDealInputs` and `checkAssumptions` from core, and a test checks that every message they can produce lands on a field. If core adds a check or changes a message, update `MESSAGE_FIELDS` in `form.ts`.
+- **Tests:** Vitest with jsdom and Testing Library. Testing Library turns no-break spaces into plain ones before matching, so tests that look for rand amounts do the same. Anything that depends on today's date takes a `today` prop; never rely on the real clock in a test.
+- **Charts:** Recharts, lazy-loaded (`Projection.tsx`). Keep what both files need (such as `chartViews.ts`) out of `ProjectionChart.tsx`, or the chart stops being a separate download.
+- **Checked visually** on 2026-12-18 in headless Chrome at 1280 and 500 pixels wide. Not yet checked: a real phone, Safari, a screen reader, and Lighthouse (PR 8).
+
 ## Next action
 
-Build PR 6: the client (React 19, Vite, Tailwind 4) with the calculator and charts. It calls the PR 4 and PR 5 endpoints, so send `Content-Type: application/json` on every write and handle the 409 `LIMIT_REACHED` error. Ask before adding a charting library, and record the choice in the spec.
+Build PR 7: compare two saved deals, the interest-rate stress test (`stressTest` already exists in core), the portfolio dashboard and CSV export. This is the first PR that signs users in, so it also needs the guest, register, log in and log out screens, the navigation links for My deals, My properties and the dashboard, a Vite `/api` proxy, and the Save deal button. It is large, so say first whether to split it (for example account screens and saving first, then compare and the dashboard).
 
 ## Keeping this file current
 
