@@ -1,0 +1,37 @@
+/** A no-break space, so a rand amount never splits across two lines. */
+const NBSP = '\u00a0';
+
+/** Formats whole rands the South African way: R1 500 000, with a true minus sign for losses. */
+export function formatRand(amount: number): string {
+  const rounded = Math.round(Math.abs(amount));
+  const digits = String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+  const sign = amount < 0 && rounded > 0 ? '\u2212' : '';
+  return `${sign}R${digits}`;
+}
+
+/** Formats a percentage with two decimals, for example 8.25%. */
+export function formatPercent(value: number): string {
+  return `${value.toFixed(2)}%`;
+}
+
+/** Describes a number of months as years and months, for example "3 years 4 months". */
+export function formatMonths(months: number): string {
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  const parts: string[] = [];
+  if (years > 0) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`);
+  if (rest > 0 || years === 0) parts.push(`${rest} ${rest === 1 ? 'month' : 'months'}`);
+  return parts.join(' ');
+}
+
+/** Formats a YYYY-MM-DD date as, for example, 14 December 2026. */
+export function formatDate(isoDate: string): string {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return date.toLocaleDateString('en-ZA', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}

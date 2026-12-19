@@ -1,0 +1,69 @@
+import { useId } from 'react';
+
+/** The properties of one labelled text field. */
+export interface NumberFieldProps {
+  /** The visible label. */
+  label: string;
+  /** What is typed so far. */
+  value: string;
+  /** Called with the new text on every change. */
+  onChange: (value: string) => void;
+  /** A plain error message, shown under the field and announced to screen readers. */
+  error?: string | undefined;
+  /** A short hint, for example the unit. */
+  hint?: string | undefined;
+  /** A prefix shown inside the field, such as R. */
+  prefix?: string | undefined;
+  /** A suffix shown inside the field, such as % or years. */
+  suffix?: string | undefined;
+  /** Whether the phone keypad should offer a decimal point. */
+  decimal?: boolean | undefined;
+}
+
+/** A labelled number field with a unit, a hint and an error message tied to it. */
+export function NumberField(props: NumberFieldProps) {
+  const { label, value, onChange, error, hint, prefix, suffix, decimal = false } = props;
+  const id = useId();
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ');
+
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium text-slate-900">
+        {label}
+      </label>
+      <div
+        className={`mt-1 flex items-center rounded-md border bg-white ${
+          error ? 'border-red-700' : 'border-slate-400'
+        }`}
+      >
+        {prefix ? <span className="whitespace-nowrap pl-3 text-slate-700">{prefix}</span> : null}
+        <input
+          id={id}
+          type="text"
+          inputMode={decimal ? 'decimal' : 'numeric'}
+          autoComplete="off"
+          value={value}
+          onChange={(event) => {
+            onChange(event.target.value);
+          }}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy || undefined}
+          className="min-h-11 w-full min-w-0 rounded-md bg-transparent px-3 py-2 text-slate-900"
+        />
+        {suffix ? <span className="whitespace-nowrap pr-3 text-slate-700">{suffix}</span> : null}
+      </div>
+      {hint ? (
+        <p id={hintId} className="mt-1 text-xs text-slate-700">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} role="alert" className="mt-1 text-sm font-medium text-red-800">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

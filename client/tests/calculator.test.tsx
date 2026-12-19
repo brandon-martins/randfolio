@@ -1,0 +1,205 @@
+import { analyseDeal, DEFAULT_ASSUMPTIONS } from '@randfolio/core';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { App } from '../src/App';
+import { ErrorBoundary } from '../src/components/ErrorBoundary';
+import { CalculatorPage } from '../src/components/CalculatorPage';
+import { formatRand as formatRandExact } from '../src/lib/format';
+import { EXAMPLE_DEAL, readForm, DEFAULT_ASSUMPTION_TEXT } from '../src/lib/form';
+
+/** Testing Library turns no-break spaces into plain ones before matching, so do the same here. */
+function formatRand(amount: number): string {
+  return formatRandExact(amount).replace(/\u00a0/g, ' ');
+}
+
+const TODAY = new Date('2026-12-18T10:00:00Z');
+
+/** The result the core gives for the example deal, which the page must agree with. */
+function expected() {
+  const form = readForm(EXAMPLE_DEAL, DEFAULT_ASSUMPTION_TEXT);
+  return analyseDeal(form.inputs!, DEFAULT_ASSUMPTIONS);
+}
+
+/** Replaces the text in a field. */
+async function type(label: string, text: string) {
+  const field = screen.getByLabelText(label);
+  await userEvent.clear(field);
+  if (text) await userEvent.type(field, text);
+}
+
+describe('the calculator page', () => {
+  it('shows the example deal with the same figures the core produces', () => {
+    render(<CalculatorPage today={TODAY} />);
+    const result = expected();
+    const results = screen.getByRole('region', { name: 'Results' });
+    expect(within(results).getByText(formatRand(result.cashInvested))).toBeInTheDocument();
+    expect(within(results).getByText(formatRand(result.monthlyBond))).toBeInTheDocument();
+    expect(within(results).getByText(formatRand(result.monthlyCashFlow))).toBeInTheDocument();
+    expect(screen.getByText('This is an example deal.', { exact: false })).toBeInTheDocument();
+  });
+
+  it('updates the results as the user types', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    const before = screen.getByText(formatRand(expected().monthlyBond));
+    expect(before).toBeInTheDocument();
+    await type('Monthly rent', '20000');
+    const form = readForm({ ...EXAMPLE_DEAL, monthlyRent: '20000' }, DEFAULT_ASSUMPTION_TEXT);
+    const next = analyseDeal(form.inputs!, DEFAULT_ASSUMPTIONS);
+    expect(screen.getAllByText(formatRand(next.monthlyCashFlow)).length).toBeGreaterThan(0);
+  });
+
+  it('says in words whether the monthly cash flow is a gain or a cost', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    await type('Monthly rent', '1000');
+    expect(screen.getByText(/You pay this much towards the deal each month/)).toBeInTheDocument();
+    await type('Monthly rent', '40000');
+    expect(screen.getByText(/puts money in your pocket/)).toBeInTheDocument();
+  });
+
+  it('hides the results and explains the error when the deposit exceeds the price', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    await type('Deposit', '2000000');
+    const field = screen.getByLabelText('Deposit');
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('Deposit cannot exceed the price.');
+    expect(field).toHaveAccessibleDescription(/Deposit cannot exceed the price/);
+    expect(screen.queryByRole('region', { name: 'Results' })).not.toBeInTheDocument();
+    expect(screen.getByText('Fix the highlighted fields to see the results.')).toBeInTheDocument();
+    await type('Deposit', '150000');
+    expect(screen.getByRole('region', { name: 'Results' })).toBeInTheDocument();
+  });
+
+  it('handles a deposit of zero without breaking', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    await type('Deposit', '0');
+    expect(screen.getByRole('region', { name: 'Results' })).toBeInTheDocument();
+    expect(screen.queryByText(/Infinity|NaN/)).not.toBeInTheDocument();
+  });
+
+  it('shows a clear message when the cash is never earned back', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    await type('Monthly rent', '1000');
+    expect(screen.getByText('Not within 20 years')).toBeInTheDocument();
+  });
+
+  it('lists the buying costs, adding up to the total', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    await userEvent.click(screen.getByText('Where the buying costs come from'));
+    const table = screen.getByRole('table', { name: 'Buying costs in rands' });
+    expect(within(table).getByText('Transfer duty (SARS)')).toBeInTheDocument();
+    expect(within(table).getByText(formatRand(expected().buyingCosts.total))).toBeInTheDocument();
+  });
+
+  it('shows all twenty years in a table', () => {
+    render(<CalculatorPage today={TODAY} />);
+    const table = screen.getByRole('table', { name: 'Year-by-year figures in rands' });
+    expect(within(table).getAllByRole('row')).toHaveLength(21);
+    expect(screen.getByText(/Selling costs and tax are not included/)).toBeInTheDocument();
+  });
+
+  it('loads the chart and lets the user switch its view', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    const figure = screen.getByRole('figure');
+    expect(figure).toHaveAccessibleName('Chart of Cash flow added up over 20 years');
+    await userEvent.click(screen.getByRole('radio', { name: 'Equity' }));
+    expect(screen.getByRole('figure')).toHaveAccessibleName('Chart of Equity over 20 years');
+    expect(screen.getByText(/Equity: R/)).toBeInTheDocument();
+    expect(await screen.findByText('Year', { selector: 'text, tspan' })).toBeInTheDocument();
+  });
+});
+
+describe('the assumptions panel', () => {
+  it('is closed at first and shows each source and date when opened', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    const panel = screen.getByText('Assumptions').closest('details')!;
+    expect(panel).not.toHaveAttribute('open');
+    await userEvent.click(screen.getByText('Assumptions'));
+    expect(panel).toHaveAttribute('open');
+    expect(screen.getByText(/my assumptions, not forecasts/)).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: /PayProp Rental Index/ });
+    expect(link).toHaveAttribute('href', expect.stringContaining('payprop.com'));
+    expect(screen.getByText(/30 July 2026/)).toBeInTheDocument();
+  });
+
+  it('shows a change on the result and resets to the defaults', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    expect(screen.getByTestId('assumptions-used')).toHaveTextContent('the defaults');
+    await userEvent.click(screen.getByText('Assumptions'));
+    await type('Interest-rate rise (stress test)', '2');
+    expect(screen.getByTestId('assumptions-used')).toHaveTextContent(
+      'rateRisePoints 2 (default 0)',
+    );
+    expect(screen.getByText('12.75%', { exact: false })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+    expect(screen.getByTestId('assumptions-used')).toHaveTextContent('the defaults');
+    expect(screen.getByLabelText('Interest-rate rise (stress test)')).toHaveValue('0');
+  });
+
+  it('rejects an assumption outside the allowed range', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    await userEvent.click(screen.getByText('Assumptions'));
+    await type('Rent growth', '80');
+    expect(screen.getByRole('alert')).toHaveTextContent('Rent growth must be from -10 to 30');
+    expect(screen.queryByRole('region', { name: 'Results' })).not.toBeInTheDocument();
+  });
+
+  it('asks for a review only when the defaults are more than six months old', () => {
+    const { unmount } = render(<CalculatorPage today={new Date('2027-06-13T00:00:00Z')} />);
+    expect(screen.queryByText(/Review these assumptions/)).not.toBeInTheDocument();
+    unmount();
+    render(<CalculatorPage today={new Date('2027-06-15T00:00:00Z')} />);
+    expect(screen.getByText(/Review these assumptions/)).toBeInTheDocument();
+  });
+});
+
+describe('the page', () => {
+  it('has a skip link, a heading, navigation and the not-advice note', () => {
+    render(<App />);
+    expect(screen.getByRole('link', { name: 'Skip to the calculator' })).toHaveAttribute(
+      'href',
+      '#main',
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Does this property deal work?',
+    );
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+    expect(screen.getAllByText(/not financial advice/i).length).toBeGreaterThan(0);
+  });
+
+  it('gives every field a label', () => {
+    render(<App />);
+    for (const label of [
+      'Purchase price',
+      'Deposit',
+      'Bond interest rate',
+      'Bond term',
+      'Monthly rent',
+      'Monthly costs',
+      'Other buying costs',
+    ]) {
+      expect(screen.getByLabelText(label)).toBeInTheDocument();
+    }
+  });
+});
+
+describe('the error boundary', () => {
+  it('shows a message and recovers when Retry is pressed', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let broken = true;
+    function Fragile() {
+      if (broken) throw new Error('boom');
+      return <p>All good</p>;
+    }
+    render(
+      <ErrorBoundary area="chart">
+        <Fragile />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('The chart could not be shown.');
+    broken = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(screen.getByText('All good')).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+});

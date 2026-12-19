@@ -20,5 +20,6 @@
 
 ## Other decisions
 
+- **Recharts** draws the projection chart (decision 29 in the spec). It is loaded on demand, so it does not add to the first page.
 - **Node 26 LTS** is the runtime (`.nvmrc`, `engines`, `@types/node`). Node 22 is in maintenance. Vercel runs Node 26 by default.
 - **Dependabot cooldown:** the built-in three-day delay for new releases is kept. A custom cooldown is deliberately not set, because GitHub documents that it can also delay pull requests for security updates.

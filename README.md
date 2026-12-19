@@ -4,7 +4,7 @@
 
 A South African property-investment analyser. Enter a price, costs and rent to see the real cash needed, yields, monthly cash flow and a 20-year projection, then save and compare deals and track the properties you own.
 
-**Status:** early build. The specification, the calculation module and the API foundation are in place; the rest of the application arrives in the pull requests listed in the build plan.
+**Status:** early build. The specification, the calculation module, the API (guests, accounts, saved deals and properties) and the calculator page are in place; the rest of the application arrives in the pull requests listed in the build plan.
 
 Planned address: [randfolio.brandonmartins.co.za](https://randfolio.brandonmartins.co.za/)
 
@@ -27,6 +27,8 @@ Requires Node 26 (the current LTS).
 npm install
 npm run verify
 ```
+
+To run the calculator in the browser, run `npm run build -w core` and then `npm run dev -w client`, and open the address Vite prints. It needs no server.
 
 To run the API with in-memory data (no database needed), copy `server/.env.example` to `server/.env`, then `npm run build -w core` and `npm run dev -w server`. Check `http://localhost:3001/api/health`. To run it on MongoDB, set `MONGODB_URI` and `JWT_SECRET` as described in `server/.env.example`.
 
