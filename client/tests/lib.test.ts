@@ -59,6 +59,8 @@ describe('formatting', () => {
   });
   it('formats percentages, months and dates', () => {
     expect(formatPercent(8.256)).toBe('8.26%');
+    expect(formatPercent(-16.384)).toBe('\u221216.38%');
+    expect(formatPercent(-0.001)).toBe('0.00%');
     expect(formatMonths(1)).toBe('1 month');
     expect(formatMonths(12)).toBe('1 year');
     expect(formatMonths(40)).toBe('3 years 4 months');

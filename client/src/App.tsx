@@ -5,7 +5,7 @@ import { Header } from './components/Header';
 /** The whole page: skip link, header, the calculator and a footer note. */
 export function App() {
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
+    <div className="min-h-screen bg-canvas text-slate-900">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-white focus:p-2"

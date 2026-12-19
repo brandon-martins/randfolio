@@ -30,14 +30,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   override render(): ReactNode {
     if (!this.state.failed) return this.props.children;
     return (
-      <div role="alert" className="rounded-md border border-red-700 bg-red-50 p-4">
+      <div role="alert" className="rounded-xl border border-red-700 bg-red-50 p-4">
         <p className="font-medium text-red-900">The {this.props.area} could not be shown.</p>
         <button
           type="button"
           onClick={() => {
             this.setState({ failed: false });
           }}
-          className="mt-2 min-h-11 rounded-md bg-red-800 px-4 text-white"
+          className="mt-2 min-h-11 rounded-xl bg-red-800 px-4 text-white"
         >
           Retry
         </button>

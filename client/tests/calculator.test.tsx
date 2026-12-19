@@ -41,8 +41,8 @@ describe('the calculator page', () => {
 
   it('updates the results as the user types', async () => {
     render(<CalculatorPage today={TODAY} />);
-    const before = screen.getByText(formatRand(expected().monthlyBond));
-    expect(before).toBeInTheDocument();
+    const results = screen.getByRole('region', { name: 'Results' });
+    expect(within(results).getByText(formatRand(expected().monthlyBond))).toBeInTheDocument();
     await type('Monthly rent', '20000');
     const form = readForm({ ...EXAMPLE_DEAL, monthlyRent: '20000' }, DEFAULT_ASSUMPTION_TEXT);
     const next = analyseDeal(form.inputs!, DEFAULT_ASSUMPTIONS);
@@ -98,14 +98,50 @@ describe('the calculator page', () => {
     expect(screen.getByText(/Selling costs and tax are not included/)).toBeInTheDocument();
   });
 
-  it('loads the chart and lets the user switch its view', async () => {
+  it('opens on the value, bond and equity chart and lets the user switch its view', async () => {
     render(<CalculatorPage today={TODAY} />);
-    const figure = screen.getByRole('figure');
-    expect(figure).toHaveAccessibleName('Chart of Cash flow added up over 20 years');
-    await userEvent.click(screen.getByRole('radio', { name: 'Equity' }));
-    expect(screen.getByRole('figure')).toHaveAccessibleName('Chart of Equity over 20 years');
-    expect(screen.getByText(/Equity: R/)).toBeInTheDocument();
+    expect(screen.getByRole('figure')).toHaveAccessibleName(
+      'Chart of Value, bond and equity over 20 years',
+    );
+    expect(screen.getByRole('radio', { name: 'Value, bond and equity' })).toBeChecked();
+    const last = expected().projection[19]!;
+    expect(
+      screen.getByText(
+        `After 20 years: property value ${formatRand(last.propertyValue)}, bond balance ${formatRand(last.loanBalance)}, equity ${formatRand(last.equity)}.`,
+        { exact: false },
+      ),
+    ).toBeInTheDocument();
+    // The legend names all three series, so the lines are never told apart by colour alone.
+    for (const name of ['Property value', 'Bond balance', 'Equity']) {
+      expect(
+        await screen.findByText(name, { selector: '.recharts-legend-item-text' }),
+      ).toBeInTheDocument();
+    }
+    await userEvent.click(screen.getByRole('radio', { name: 'Cash flow added up' }));
+    expect(screen.getByRole('figure')).toHaveAccessibleName(
+      'Chart of Cash flow added up over 20 years',
+    );
+    expect(screen.getByText(/Cash flow added up: R/)).toBeInTheDocument();
     expect(await screen.findByText('Year', { selector: 'text, tspan' })).toBeInTheDocument();
+  });
+
+  it('shows where each month\u2019s money goes', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    const result = expected();
+    const section = screen.getByRole('region', { name: /Where each month/ });
+    expect(within(section).getByText(formatRand(13_500))).toBeInTheDocument();
+    expect(within(section).getByText(formatRand(result.monthlyBond))).toBeInTheDocument();
+    expect(within(section).getByText(formatRand(3_000))).toBeInTheDocument();
+    expect(
+      within(section).getByText(`Short each month: ${formatRand(result.monthlyCashFlow)}`, {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
+    await type('Monthly rent', '40000');
+    // Clearing the field hides the results, so the section is looked up again.
+    expect(screen.getByRole('region', { name: /Where each month/ })).toHaveTextContent(
+      /Left over each month/,
+    );
   });
 });
 
@@ -164,6 +200,10 @@ describe('the page', () => {
       'Does this property deal work?',
     );
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+    // The mark is decoration; the link is named by the wordmark.
+    const brand = screen.getByRole('link', { name: 'Randfolio' });
+    expect(brand).toHaveAttribute('href', '/');
+    expect(brand.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getAllByText(/not financial advice/i).length).toBeGreaterThan(0);
   });
 

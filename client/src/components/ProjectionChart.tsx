@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   CartesianGrid,
+  Legend,
   Line,
   LineChart,
   ReferenceLine,
@@ -11,6 +12,7 @@ import {
 } from 'recharts';
 import type { YearRow } from '@randfolio/core';
 import { formatRand } from '../lib/format';
+import { BOND_COLOUR, EQUITY_COLOUR, VALUE_COLOUR } from './chartColors';
 import { CHART_VIEWS, type ChartViewKey } from './chartViews';
 
 /** The properties of the projection chart. */
@@ -72,18 +74,56 @@ export default function ProjectionChart({ rows, view }: ProjectionChartProps) {
           <YAxis tick={{ fill: '#334155', fontSize: 12 }} tickFormatter={axisRand} width={64} />
           <ReferenceLine y={0} stroke="#475569" />
           <Tooltip
-            formatter={(value) => [formatRand(Number(value)), label]}
+            formatter={(value, name) => [formatRand(Number(value)), String(name)]}
             labelFormatter={(year) => `Year ${String(year)}`}
           />
-          <Line
-            type="monotone"
-            dataKey={view}
-            name={label}
-            stroke="#1d4ed8"
-            strokeWidth={2}
-            dot={{ r: 3, fill: '#1d4ed8' }}
-            isAnimationActive={!reduced}
-          />
+          {view === 'valueBondEquity' ? (
+            <Legend itemSorter={null} iconType="plainline" wrapperStyle={{ paddingTop: 16 }} />
+          ) : null}
+          {view === 'valueBondEquity' ? (
+            <>
+              <Line
+                type="monotone"
+                dataKey="propertyValue"
+                name="Property value"
+                stroke={VALUE_COLOUR}
+                strokeWidth={2}
+                dot={{ r: 3, fill: VALUE_COLOUR }}
+                isAnimationActive={!reduced}
+              />
+              <Line
+                type="monotone"
+                dataKey="loanBalance"
+                name="Bond balance"
+                stroke={BOND_COLOUR}
+                strokeWidth={2}
+                strokeDasharray="6 4"
+                dot={{ r: 3, fill: BOND_COLOUR }}
+                isAnimationActive={!reduced}
+              />
+              <Line
+                type="monotone"
+                dataKey="equity"
+                name="Equity"
+                stroke={EQUITY_COLOUR}
+                strokeWidth={2}
+                strokeDasharray="1 4"
+                strokeLinecap="round"
+                dot={{ r: 3, fill: EQUITY_COLOUR }}
+                isAnimationActive={!reduced}
+              />
+            </>
+          ) : (
+            <Line
+              type="monotone"
+              dataKey={view}
+              name={label}
+              stroke={VALUE_COLOUR}
+              strokeWidth={2}
+              dot={{ r: 3, fill: VALUE_COLOUR }}
+              isAnimationActive={!reduced}
+            />
+          )}
         </LineChart>
       </ResponsiveContainer>
     </div>

@@ -61,7 +61,7 @@ export function AssumptionsPanel(props: AssumptionsPanelProps) {
   const stale = isStale(DEFAULTS_REVIEWED_ON, today);
 
   return (
-    <details className="rounded-md border border-slate-300 bg-white p-4">
+    <details className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
       <summary className="cursor-pointer font-medium">Assumptions</summary>
       <p className="mt-2 text-sm text-slate-800">
         These are my assumptions, not forecasts. Change any value for this analysis; the results
@@ -110,7 +110,7 @@ export function AssumptionsPanel(props: AssumptionsPanelProps) {
       <button
         type="button"
         onClick={onReset}
-        className="mt-4 min-h-11 rounded-md border border-slate-500 px-4 font-medium"
+        className="mt-4 min-h-11 rounded-xl border border-slate-500 px-4 font-medium"
       >
         Reset to defaults
       </button>
