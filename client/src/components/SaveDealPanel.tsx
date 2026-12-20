@@ -57,12 +57,12 @@ export function SaveDealPanel({ current, saved, onSaved }: SaveDealPanelProps) {
     return (
       <Card>
         <SectionTitle icon={Save}>Save this deal</SectionTitle>
-        <p className="mt-2 text-sm text-slate-800">
+        <p className="mt-2 text-sm text-ink-soft">
           Sign in, or continue as a guest, to keep this deal and come back to it later.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Button onClick={() => void continueAsGuest().catch(setError)}>Continue as guest</Button>
-          <Link to="/sign-in" className="text-sm font-medium text-brand-dark underline">
+          <Link to="/sign-in" className="text-sm font-medium text-brand-link underline">
             Sign in or register
           </Link>
         </div>
@@ -92,7 +92,7 @@ export function SaveDealPanel({ current, saved, onSaved }: SaveDealPanelProps) {
           error={nameError}
         />
         {current ? null : (
-          <p className="text-sm text-slate-800">Fix the highlighted fields before saving.</p>
+          <p className="text-sm text-ink-soft">Fix the highlighted fields before saving.</p>
         )}
         {formError ? <ErrorNote>{formError}</ErrorNote> : null}
         <div className="flex flex-wrap gap-3">
@@ -105,21 +105,21 @@ export function SaveDealPanel({ current, saved, onSaved }: SaveDealPanelProps) {
             </Button>
           ) : null}
         </div>
-        <p role="status" className="text-sm font-medium text-slate-900">
+        <p role="status" className="text-sm font-medium text-ink">
           {message}
           {message ? (
             <>
               {' '}
-              <Link to="/deals" className="text-brand-dark underline">
+              <Link to="/deals" className="text-brand-link underline">
                 See My deals
               </Link>
             </>
           ) : null}
         </p>
         {user.isGuest ? (
-          <p className="text-xs text-slate-700">
+          <p className="text-xs text-ink-soft">
             Guest deals are deleted after 24 hours.{' '}
-            <Link to="/register" className="font-medium text-brand-dark underline">
+            <Link to="/register" className="font-medium text-brand-link underline">
               Register to keep them
             </Link>
           </p>

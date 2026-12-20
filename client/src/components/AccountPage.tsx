@@ -78,7 +78,7 @@ export function AccountPage({ mode }: { mode: AccountMode }) {
     <div className="mx-auto max-w-md space-y-4">
       <h1 className="sr-only">{copy.title}</h1>
       {guest ? (
-        <p role="note" className="rounded-xl bg-brand-soft p-3 text-sm text-slate-900">
+        <p role="note" className="rounded-xl bg-brand-soft p-3 text-sm text-ink">
           {mode === 'register'
             ? 'You are using a temporary guest session. Registering keeps the deals you saved.'
             : 'You are using a temporary guest session. Signing in to another account leaves the guest deals behind.'}
@@ -109,7 +109,7 @@ export function AccountPage({ mode }: { mode: AccountMode }) {
             {copy.submit}
           </Button>
           <p className="text-center text-sm">
-            <Link to={copy.other.to} className="font-medium text-brand-dark underline">
+            <Link to={copy.other.to} className="font-medium text-brand-link underline">
               {copy.other.text}
             </Link>
           </p>
@@ -118,7 +118,7 @@ export function AccountPage({ mode }: { mode: AccountMode }) {
       {user ? null : (
         <Card>
           <h2 className="text-lg font-semibold">Just looking?</h2>
-          <p className="mt-1 text-sm text-slate-800">
+          <p className="mt-1 text-sm text-ink-soft">
             Continue as a guest to save deals without an account. Guest data is deleted after 24
             hours; register any time to keep it.
           </p>

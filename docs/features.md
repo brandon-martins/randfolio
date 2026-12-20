@@ -255,6 +255,7 @@ A high-level view of the features planned for v1.0 of the app (**RandFolio**, re
 
 - App wordmark and main navigation links.
 - Account actions on the right.
+- A colour theme switch (light, match the device, dark) whose choice is remembered in the browser.
 - A menu that collapses to a button on phones.
 
 ---

@@ -42,11 +42,11 @@ export function Projection({ rows }: ProjectionProps) {
         </SectionTitle>
         <fieldset className="mt-3">
           <legend className="sr-only">Show</legend>
-          <div className="inline-flex max-w-full flex-wrap gap-1 rounded-xl bg-slate-200 p-1">
+          <div className="inline-flex max-w-full flex-wrap gap-1 rounded-xl bg-chip p-1">
             {CHART_VIEWS.map((item) => (
               <label
                 key={item.key}
-                className="flex min-h-11 cursor-pointer items-center rounded-lg px-4 text-sm font-medium text-slate-800 has-checked:bg-white has-checked:text-brand-dark has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-brand"
+                className="flex min-h-11 cursor-pointer items-center rounded-lg px-4 text-sm font-medium text-ink-soft has-checked:bg-surface has-checked:text-brand-link has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-focus"
               >
                 <input
                   type="radio"
@@ -72,24 +72,24 @@ export function Projection({ rows }: ProjectionProps) {
               <ProjectionChart rows={rows} view={view} />
             </Suspense>
           </ErrorBoundary>
-          <figcaption className="text-sm text-slate-800">
+          <figcaption className="text-sm text-ink-soft">
             {caption(view, last)} The table below has every figure.
           </figcaption>
         </figure>
 
-        <p className="mt-2 text-sm text-slate-800">
+        <p className="mt-2 text-sm text-ink-soft">
           Selling costs and tax are not included. This is an illustration based on the stated
           assumptions, not a forecast and not financial advice.
         </p>
 
         <div
-          className="mt-3 overflow-x-auto rounded-md border border-slate-300 bg-white"
+          className="mt-3 overflow-x-auto rounded-md border border-line-strong bg-surface"
           tabIndex={0}
         >
           <table className="w-full min-w-[40rem] text-sm">
             <caption className="p-2 text-left font-medium">Year-by-year figures in rands</caption>
             <thead>
-              <tr className="border-b border-slate-300 text-right">
+              <tr className="border-b border-line-strong text-right">
                 <th scope="col" className="p-2 text-left">
                   Year
                 </th>
@@ -118,7 +118,7 @@ export function Projection({ rows }: ProjectionProps) {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.year} className="border-t border-slate-200 text-right">
+                <tr key={row.year} className="border-t border-line text-right">
                   <th scope="row" className="p-2 text-left font-normal">
                     {row.year}
                   </th>

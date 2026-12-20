@@ -8,6 +8,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { BrowserRouter, Link, Route, Routes, useLocation, useParams } from 'react-router';
 import { AuthProvider } from './lib/auth';
+import { ThemeProvider } from './lib/theme';
 
 /** The calculator, with the figures kept while the person visits another page. */
 function CalculatorRoute({
@@ -44,7 +45,7 @@ function NotFound() {
       <h1 className="mb-4 text-4xl font-semibold">Page not found</h1>
       <p>
         There is nothing at this address.{' '}
-        <Link to="/" className="font-medium text-brand-dark underline">
+        <Link to="/" className="font-medium text-brand-link underline">
           Go to the calculator
         </Link>
       </p>
@@ -67,38 +68,40 @@ export function App() {
   const [draft, setDraft] = useState<Draft | undefined>(undefined);
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <div className="min-h-screen bg-canvas text-slate-900">
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-white focus:p-2"
-          >
-            Skip to the content
-          </a>
-          <ScrollToTop />
-          <Header />
-          <main id="main" className="mx-auto max-w-6xl px-4 py-6">
-            <Routes>
-              <Route
-                path="/"
-                element={<CalculatorRoute draft={draft} onDraftChange={setDraft} />}
-              />
-              <Route path="/sign-in" element={<AccountPage mode="login" />} />
-              <Route path="/register" element={<AccountPage mode="register" />} />
-              <Route path="/deals" element={<DealsPage />} />
-              <Route path="/deals/:id" element={<OpenedDeal />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </main>
-          <footer className="mx-auto flex max-w-6xl items-start justify-center gap-2 px-4 pb-8 text-sm text-slate-800">
-            <Info size={16} className="mt-0.5 shrink-0" />
-            <p>
-              RandFolio is a calculator, not financial advice. Transfer duty follows the SARS rates;
-              attorney and Deeds Office costs are estimates.
-            </p>
-          </footer>
-        </div>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <div className="min-h-screen bg-canvas text-ink">
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-surface focus:p-2"
+            >
+              Skip to the content
+            </a>
+            <ScrollToTop />
+            <Header />
+            <main id="main" className="mx-auto max-w-6xl px-4 py-6">
+              <Routes>
+                <Route
+                  path="/"
+                  element={<CalculatorRoute draft={draft} onDraftChange={setDraft} />}
+                />
+                <Route path="/sign-in" element={<AccountPage mode="login" />} />
+                <Route path="/register" element={<AccountPage mode="register" />} />
+                <Route path="/deals" element={<DealsPage />} />
+                <Route path="/deals/:id" element={<OpenedDeal />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </main>
+            <footer className="mx-auto flex max-w-6xl items-start justify-center gap-2 px-4 pb-8 text-sm text-ink-soft">
+              <Info size={16} className="mt-0.5 shrink-0" />
+              <p>
+                RandFolio is a calculator, not financial advice. Transfer duty follows the SARS
+                rates; attorney and Deeds Office costs are estimates.
+              </p>
+            </footer>
+          </div>
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

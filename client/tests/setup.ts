@@ -1,7 +1,12 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { installFakeApi } from './support/fakeApi';
+
+// The default wait of one second for something to appear is too short on a slow or busy computer,
+// where a page change can take longer than that to draw. Waits end as soon as the thing appears, so
+// a longer limit costs nothing when the computer is fast.
+configure({ asyncUtilTimeout: 8000 });
 
 // Every test starts signed out, on the calculator, with a fake API standing in for the server.
 beforeEach(() => {

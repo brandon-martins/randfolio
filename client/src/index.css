@@ -1,27 +1,123 @@
 @import 'tailwindcss';
 
-@theme {
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --color-canvas: #f5f6fb;
-  --color-brand: #7c3aed;
-  --color-brand-dark: #5b21b6;
-  --color-brand-soft: #f5f3ff;
-  --color-chip: #e2e8f0;
+/* The `dark` class on <html> turns dark mode on; see lib/theme.tsx and the script in index.html. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Colours are named for their job (surface, ink, line, danger) and defined twice: light here and
+ * dark in `.dark` below. Components use the names only, never a fixed colour like slate-900, so a
+ * screen cannot be left half-converted. tests/tokens.test.ts reads both blocks and fails if a pair
+ * that has to be readable drops under its contrast limit.
+ */
+:root {
+  color-scheme: light;
+  --canvas: #f5f6fb;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --chip: #e2e8f0;
+  --ink: #0f172a;
+  --ink-soft: #334155;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --line-heavy: #64748b;
+  --brand: #7c3aed;
+  --brand-dark: #5b21b6;
+  --brand-link: #5b21b6;
+  --brand-soft: #f5f3ff;
+  --brand-line: #ddd6fe;
+  --focus: #7c3aed;
+  --good-soft: #ecfdf5;
+  --good-line: #a7f3d0;
+  --warn-soft: #fffbeb;
+  --warn-line: #b45309;
+  --danger: #991b1b;
+  --danger-strong: #7f1d1d;
+  --danger-soft: #fef2f2;
+  --danger-line: #b91c1c;
+  --bar-rent: #1e293b;
+  --bar-costs: #94a3b8;
   /*
-   * One colour per money measure, the same in every chart and table. All three are at least
-   * 3:1 against white and were checked together for colour-blind separation, and the chart also
-   * tells them apart by line style. The same hex values live in components/chartColors.ts, and
-   * tests/tokens.test.ts fails if the two drift apart or a contrast limit is broken.
+   * One colour per money measure, the same in every chart and table. Each set was checked together
+   * for colour-blind separation and is at least 3:1 against its own surface, and the chart also
+   * tells the lines apart by style. The same values live in components/chartColors.ts.
    */
-  --color-value: #7c3aed;
-  --color-bond: #ea580c;
-  --color-equity: #0d9488;
+  --value: #7c3aed;
+  --bond: #ea580c;
+  --equity: #0d9488;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0b1020;
+  --surface: #131a2b;
+  --surface-muted: #0f1626;
+  --surface-hover: #1e2638;
+  --chip: #2a3347;
+  --ink: #f1f5f9;
+  --ink-soft: #cbd5e1;
+  --line: #2a3347;
+  --line-strong: #3d4860;
+  --line-heavy: #94a3b8;
+  /* Fills that carry white text stay the same; only colours used as text or outlines get lighter. */
+  --brand: #7c3aed;
+  --brand-dark: #5b21b6;
+  --brand-link: #c4b5fd;
+  --brand-soft: #2a1f5c;
+  --brand-line: #4c3a99;
+  --focus: #a78bfa;
+  --good-soft: #0b2e27;
+  --good-line: #17624f;
+  --warn-soft: #3a2a0a;
+  --warn-line: #d97706;
+  --danger: #fca5a5;
+  --danger-strong: #fecaca;
+  --danger-soft: #3b1114;
+  --danger-line: #f87171;
+  --bar-rent: #e2e8f0;
+  --bar-costs: #64748b;
+  --value: #8b5cf6;
+  --bond: #f26a1b;
+  --equity: #12ad9d;
+}
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
+  --color-chip: var(--chip);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-heavy: var(--line-heavy);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-link: var(--brand-link);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-line: var(--brand-line);
+  --color-focus: var(--focus);
+  --color-good-soft: var(--good-soft);
+  --color-good-line: var(--good-line);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
+  --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-bar-rent: var(--bar-rent);
+  --color-bar-costs: var(--bar-costs);
+  --color-value: var(--value);
+  --color-bond: var(--bond);
+  --color-equity: var(--equity);
 }
 
 /* A visible focus ring on every control, for keyboard users. */
 @layer base {
   :focus-visible {
-    outline: 3px solid var(--color-brand);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
 }

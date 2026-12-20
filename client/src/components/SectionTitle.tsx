@@ -14,7 +14,7 @@ export interface SectionTitleProps {
 export function SectionTitle({ icon: Icon, children, id }: SectionTitleProps) {
   return (
     <h2 id={id} className="flex items-center gap-3 text-xl font-semibold">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-chip text-slate-900">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-chip text-ink">
         <Icon size={20} />
       </span>
       {children}

@@ -8,7 +8,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANTS = {
   primary: 'bg-brand text-white hover:bg-brand-dark',
-  secondary: 'bg-white text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50',
+  secondary: 'bg-surface text-ink ring-1 ring-line-strong hover:bg-surface-muted',
   danger: 'bg-red-800 text-white hover:bg-red-900',
 } as const;
 

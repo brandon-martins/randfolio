@@ -1,16 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BOND_COLOUR, EQUITY_COLOUR, VALUE_COLOUR } from '../src/components/chartColors';
+import { CHART_PALETTES } from '../src/components/chartColors';
 
 const css = readFileSync(join(import.meta.dirname, '../src/index.css'), 'utf8');
 
-/** Reads one colour token, such as `value`, from the theme block in index.css. */
-function token(name: string): string {
-  const match = new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`).exec(css);
-  if (!match?.[1]) throw new Error(`index.css has no --color-${name} token.`);
-  return match[1].toLowerCase();
+/** Reads every `--name: #rrggbb` in one block of index.css, such as `:root` or `.dark`. */
+function block(selector: string): Record<string, string> {
+  const start = css.indexOf(`\n${selector} {`);
+  if (start < 0) throw new Error(`index.css has no ${selector} block.`);
+  const body = css.slice(start, css.indexOf('\n}', start));
+  const tokens: Record<string, string> = {};
+  for (const [, name, value] of body.matchAll(/--([a-z-]+):\s*(#[0-9a-fA-F]{6})/g)) {
+    tokens[name!] = value!.toLowerCase();
+  }
+  return tokens;
 }
+
+const THEMES = { light: block(':root'), dark: block('.dark') } as const;
 
 /** The relative luminance of a #rrggbb colour, as WCAG defines it. */
 function luminance(hex: string): number {
@@ -27,29 +34,73 @@ function contrast(a: string, b: string): number {
   return (light! + 0.05) / (dark! + 0.05);
 }
 
-describe('colour tokens', () => {
-  it('keeps the chart colours in chartColors.ts the same as the tokens in index.css', () => {
-    expect(VALUE_COLOUR.toLowerCase()).toBe(token('value'));
-    expect(BOND_COLOUR.toLowerCase()).toBe(token('bond'));
-    expect(EQUITY_COLOUR.toLowerCase()).toBe(token('equity'));
+/** A pair that must be readable: text on the colour it sits on, with the smallest ratio allowed. */
+const PAIRS: [text: string, on: string, minimum: number][] = [
+  ['ink', 'canvas', 4.5],
+  ['ink', 'surface', 4.5],
+  ['ink-soft', 'surface', 4.5],
+  ['ink-soft', 'canvas', 4.5],
+  ['ink', 'surface-muted', 4.5],
+  ['ink', 'chip', 4.5],
+  ['ink-soft', 'chip', 4.5],
+  ['ink', 'brand-soft', 4.5],
+  ['ink-soft', 'brand-soft', 4.5],
+  ['ink', 'good-soft', 4.5],
+  ['ink-soft', 'good-soft', 4.5],
+  ['ink', 'warn-soft', 4.5],
+  ['brand-link', 'surface', 4.5],
+  ['brand-link', 'canvas', 4.5],
+  ['brand-link', 'brand-soft', 4.5],
+  ['brand-link', 'chip', 4.5],
+  ['danger', 'surface', 4.5],
+  ['danger', 'canvas', 4.5],
+  ['danger', 'surface-muted', 4.5],
+  ['danger', 'danger-soft', 4.5],
+  ['danger-strong', 'danger-soft', 4.5],
+  // Non-text parts: the focus outline, borders that mark a field, chart lines and bars.
+  ['focus', 'surface', 3],
+  ['focus', 'canvas', 3],
+  ['focus', 'surface-muted', 3],
+  ['danger-line', 'surface', 3],
+  ['danger-line', 'surface-muted', 3],
+  ['line-heavy', 'surface', 3],
+  ['value', 'surface', 3],
+  ['bond', 'surface', 3],
+  ['equity', 'surface', 3],
+  ['bar-rent', 'surface-hover', 3],
+];
+
+describe.each(['light', 'dark'] as const)('colour tokens in %s mode', (mode) => {
+  const tokens = THEMES[mode];
+
+  it.each(PAIRS)('keeps %s readable on %s (at least %s:1)', (text, on, minimum) => {
+    expect(tokens[text], `--${text}`).toBeDefined();
+    expect(tokens[on], `--${on}`).toBeDefined();
+    expect(contrast(tokens[text]!, tokens[on]!)).toBeGreaterThanOrEqual(minimum);
   });
 
-  it('draws every chart colour at least 3:1 against a white card', () => {
-    for (const colour of [VALUE_COLOUR, BOND_COLOUR, EQUITY_COLOUR]) {
-      expect(contrast(colour, '#ffffff'), colour).toBeGreaterThanOrEqual(3);
-    }
+  it('gives white text on the brand fill and on the danger button at least 4.5:1', () => {
+    expect(contrast(tokens.brand!, '#ffffff')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens['brand-dark']!, '#ffffff')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#991b1b', '#ffffff')).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('gives white text on the brand colour at least 4.5:1, for the nav pill and buttons', () => {
-    expect(contrast(token('brand'), '#ffffff')).toBeGreaterThanOrEqual(4.5);
+  it('keeps the chart palette in chartColors.ts the same as the tokens in index.css', () => {
+    const chart = CHART_PALETTES[mode];
+    expect(chart.value).toBe(tokens.value);
+    expect(chart.bond).toBe(tokens.bond);
+    expect(chart.equity).toBe(tokens.equity);
+    expect(chart.grid).toBe(tokens.line);
+    expect(chart.text).toBe(tokens['ink-soft']);
+    expect(chart.zero).toBe(tokens['line-heavy']);
+    expect(chart.surface).toBe(tokens.surface);
+    expect(chart.border).toBe(tokens['line-strong']);
+    expect(chart.ink).toBe(tokens.ink);
   });
+});
 
-  it('gives the focus outline at least 3:1 against the field background', () => {
-    expect(contrast(token('brand'), '#f8fafc')).toBeGreaterThanOrEqual(3);
-  });
-
-  it('gives text on the icon chip and on the soft brand panel at least 4.5:1', () => {
-    expect(contrast('#0f172a', token('chip'))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#0f172a', token('brand-soft'))).toBeGreaterThanOrEqual(4.5);
+describe('the two themes', () => {
+  it('define exactly the same set of tokens, so nothing is left light in dark mode', () => {
+    expect(Object.keys(THEMES.dark).sort()).toEqual(Object.keys(THEMES.light).sort());
   });
 });

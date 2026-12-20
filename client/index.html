@@ -9,6 +9,19 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Sets the theme before the first paint so a dark page never flashes white. It must agree with
+      // readPreference and resolveTheme in src/lib/theme.tsx; tests/theme.test.tsx runs this text.
+      (function () {
+        try {
+          var saved = localStorage.getItem('randfolio-theme');
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
     <title>RandFolio: South African property deal analyser</title>
   </head>
   <body>
