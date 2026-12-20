@@ -1,6 +1,8 @@
+import { ArrowLeftRight } from 'lucide-react';
 import type { DealResult } from '@randfolio/core';
 import { formatRand } from '../lib/format';
 import { Card } from './Card';
+import { SectionTitle } from './SectionTitle';
 
 /** The properties of the monthly money breakdown. */
 export interface CashFlowBreakdownProps {
@@ -42,9 +44,9 @@ export function CashFlowBreakdown({ monthlyRent, monthlyCosts, result }: CashFlo
   return (
     <Card>
       <section aria-labelledby="breakdown-heading">
-        <h2 id="breakdown-heading" className="text-xl font-semibold">
-          Where each month&rsquo;s money goes
-        </h2>
+        <SectionTitle id="breakdown-heading" icon={ArrowLeftRight}>
+          Where each month’s money goes
+        </SectionTitle>
         <ul className="mt-4 space-y-4">
           <Row label="Rent coming in" amount={monthlyRent} scale={scale} barClass="bg-slate-800" />
           <Row label="Bond payment" amount={result.monthlyBond} scale={scale} barClass="bg-bond" />

@@ -1,9 +1,11 @@
+import { TrendingUp } from 'lucide-react';
 import { lazy, Suspense, useId, useState } from 'react';
 import { PROJECTION_YEARS, type YearRow } from '@randfolio/core';
 import { formatRand } from '../lib/format';
 import { Card } from './Card';
 import { CHART_VIEWS, type ChartViewKey } from './chartViews';
 import { ErrorBoundary } from './ErrorBoundary';
+import { SectionTitle } from './SectionTitle';
 import { ChartSkeleton } from './Skeleton';
 
 // The chart library is the heaviest part of the page, so it loads only when the chart is shown.
@@ -35,9 +37,9 @@ export function Projection({ rows }: ProjectionProps) {
   return (
     <Card>
       <section aria-labelledby="projection-heading">
-        <h2 id="projection-heading" className="text-xl font-semibold">
-          {PROJECTION_YEARS}-year projection
-        </h2>
+        <SectionTitle id="projection-heading" icon={TrendingUp}>
+          {`${PROJECTION_YEARS}-year projection`}
+        </SectionTitle>
         <fieldset className="mt-3">
           <legend className="sr-only">Show</legend>
           <div className="inline-flex max-w-full flex-wrap gap-1 rounded-xl bg-slate-200 p-1">

@@ -1,3 +1,4 @@
+import { TriangleAlert } from 'lucide-react';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 /** The properties of the error boundary. */
@@ -31,7 +32,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (!this.state.failed) return this.props.children;
     return (
       <div role="alert" className="rounded-xl border border-red-700 bg-red-50 p-4">
-        <p className="font-medium text-red-900">The {this.props.area} could not be shown.</p>
+        <p className="flex items-center gap-2 font-medium text-red-900">
+          <TriangleAlert size={18} />
+          The {this.props.area} could not be shown.
+        </p>
         <button
           type="button"
           onClick={() => {

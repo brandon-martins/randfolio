@@ -1,3 +1,4 @@
+import { Calculator } from 'lucide-react';
 import { Logo } from './Logo';
 
 /** The bar at the top of every page: the wordmark and the main navigation. */
@@ -15,8 +16,9 @@ export function Header() {
               <a
                 href="/"
                 aria-current="page"
-                className="rounded-full bg-brand-soft px-4 py-2 text-brand-dark"
+                className="flex items-center gap-2 rounded-full bg-brand-soft px-4 py-2 text-brand-dark"
               >
+                <Calculator size={16} />
                 Calculator
               </a>
             </li>
