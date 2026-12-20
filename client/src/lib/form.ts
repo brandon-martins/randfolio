@@ -80,6 +80,24 @@ export function assumptionsToText(assumptions: Readonly<Assumptions>): Assumptio
 /** The default assumptions as text. */
 export const DEFAULT_ASSUMPTION_TEXT: AssumptionText = assumptionsToText(DEFAULT_ASSUMPTIONS);
 
+/** Groups digits in threes with plain spaces, the way people type rands. */
+function groupDigits(amount: number): string {
+  return String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+/** Turns saved deal inputs back into the text the form shows. */
+export function dealToText(inputs: Readonly<DealInputs>): DealText {
+  return {
+    purchasePrice: groupDigits(inputs.purchasePrice),
+    deposit: groupDigits(inputs.deposit),
+    interestRate: String(inputs.interestRate),
+    termYears: String(inputs.termYears),
+    monthlyRent: groupDigits(inputs.monthlyRent),
+    monthlyCosts: groupDigits(inputs.monthlyCosts),
+    otherBuyingCosts: groupDigits(inputs.otherBuyingCosts),
+  };
+}
+
 const RANDS_HINT = 'Enter a whole number of rands, for example 1 500 000.';
 
 /** Which field a message from the core checks belongs to, by how the message starts. */

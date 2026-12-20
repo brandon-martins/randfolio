@@ -32,7 +32,7 @@ npm install
 npm run verify
 ```
 
-To run the calculator in the browser, run `npm run build -w core` and then `npm run dev -w client`, and open the address Vite prints. It needs no server.
+To run the calculator in the browser, run `npm run build -w core` and then `npm run dev -w client`, and open the address Vite prints. The calculator needs no server. Signing in and saving deals need the API: start it as described below in a second terminal, and the dev server forwards `/api` to it.
 
 To run the API with in-memory data (no database needed), copy `server/.env.example` to `server/.env`, then `npm run build -w core` and `npm run dev -w server`. Check `http://localhost:3001/api/health`. To run it on MongoDB, set `MONGODB_URI` and `JWT_SECRET` as described in `server/.env.example`.
 
