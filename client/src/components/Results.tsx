@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { DealInputs, DealResult } from '@randfolio/core';
 import { PROJECTION_YEARS } from '@randfolio/core';
+import { Card } from './Card';
 import { SectionTitle } from './SectionTitle';
 import { SUMMARY_CLASSES, SummaryLabel } from './SummaryLabel';
 import { formatMonths, formatPercent, formatRand } from '../lib/format';
@@ -70,9 +71,11 @@ export function Results({ inputs, result }: ResultsProps) {
   const CashFlowIcon = positive ? TrendingUp : result.monthlyCashFlow < 0 ? TrendingDown : Minus;
   return (
     <section aria-labelledby="results-heading">
-      <SectionTitle id="results-heading" icon={LayoutList}>
-        Deal results
-      </SectionTitle>
+      <Card>
+        <SectionTitle id="results-heading" icon={LayoutList}>
+          Deal results
+        </SectionTitle>
+      </Card>
       <p className="sr-only" aria-live="polite">
         Monthly cash flow {formatRand(result.monthlyCashFlow)}. Cash needed{' '}
         {formatRand(result.cashInvested)}.

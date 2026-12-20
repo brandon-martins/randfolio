@@ -22,7 +22,9 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | 7   | Design pass: light theme, result layout, value-bond-equity chart | Merged    |
 | 7b  | Icons (lucide-react) on headings, tiles and buttons              | Merged    |
 | 7c  | Palette, tokens, focus outline, RandFolio name and logo circle   | Merged    |
-| 8   | Sign-in screens and saving deals                                 | In review |
+| 8   | Sign-in screens and saving deals                                 | Merged    |
+| 8b  | react-router, show-password button, land on My deals             | Merged    |
+| 8c  | Deal results heading in a card                                   | In review |
 | 9   | Compare and rate stress test                                     | Planned   |
 | 10  | My properties, dashboard, CSV export                             | Planned   |
 | 11  | Vercel deploy, README, Lighthouse, project record                | Planned   |
