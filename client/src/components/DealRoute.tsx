@@ -44,7 +44,7 @@ export function DealRoute({ id }: { id: string }) {
     return (
       <Card>
         <p>Sign in to open this deal.</p>
-        <Link to="/sign-in" className="mt-2 inline-block font-medium text-brand-dark underline">
+        <Link to="/sign-in" className="mt-2 inline-block font-medium text-brand-link underline">
           Sign in or continue as guest
         </Link>
       </Card>
@@ -59,7 +59,7 @@ export function DealRoute({ id }: { id: string }) {
         ) : (
           <ErrorNote>{error.message}</ErrorNote>
         )}
-        <Link to="/deals" className="mt-2 inline-block font-medium text-brand-dark underline">
+        <Link to="/deals" className="mt-2 inline-block font-medium text-brand-link underline">
           Back to My deals
         </Link>
       </Card>
@@ -67,7 +67,7 @@ export function DealRoute({ id }: { id: string }) {
   }
   if (!deal) {
     return (
-      <p role="status" className="text-slate-800">
+      <p role="status" className="text-ink-soft">
         Opening the deal…
       </p>
     );

@@ -31,8 +31,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   override render(): ReactNode {
     if (!this.state.failed) return this.props.children;
     return (
-      <div role="alert" className="rounded-xl border border-red-700 bg-red-50 p-4">
-        <p className="flex items-center gap-2 font-medium text-red-900">
+      <div role="alert" className="rounded-xl border border-danger-line bg-danger-soft p-4">
+        <p className="flex items-center gap-2 font-medium text-danger-strong">
           <TriangleAlert size={18} />
           The {this.props.area} could not be shown.
         </p>

@@ -63,18 +63,18 @@ export function AssumptionsPanel(props: AssumptionsPanelProps) {
   const stale = isStale(DEFAULTS_REVIEWED_ON, today);
 
   return (
-    <details className="group rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <details className="group rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-line">
       <summary className={SUMMARY_CLASSES}>
         <SummaryLabel icon={SlidersHorizontal}>Assumptions</SummaryLabel>
       </summary>
-      <p className="mt-2 text-sm text-slate-800">
+      <p className="mt-2 text-sm text-ink-soft">
         These defaults are assumptions, not forecasts. Change any value for this analysis; the
         results update straight away.
       </p>
       {stale ? (
         <p
           role="note"
-          className="mt-2 flex items-start gap-2 rounded-xl border border-amber-700 bg-amber-50 p-2 text-sm"
+          className="mt-2 flex items-start gap-2 rounded-xl border border-warn-line bg-warn-soft p-2 text-sm"
         >
           <TriangleAlert size={18} className="mt-0.5 shrink-0" />
           <span>
@@ -100,7 +100,7 @@ export function AssumptionsPanel(props: AssumptionsPanelProps) {
                 decimal
               />
               {detail.figure ? (
-                <p className="mt-1 text-xs text-slate-700">
+                <p className="mt-1 text-xs text-ink-soft">
                   Source:{' '}
                   <a
                     href={detail.figure.url}
@@ -122,7 +122,7 @@ export function AssumptionsPanel(props: AssumptionsPanelProps) {
       <button
         type="button"
         onClick={onReset}
-        className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-500 px-4 font-medium"
+        className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-heavy px-4 font-medium"
       >
         <RotateCcw size={16} />
         Reset to defaults

@@ -25,7 +25,7 @@ function DealRow({ deal, onDelete }: { deal: SavedDeal; onDelete: (id: string) =
     <li className="flex flex-wrap items-center justify-between gap-3 py-4">
       <div className="min-w-0">
         <p className="truncate text-lg font-semibold">{deal.name}</p>
-        <p className="text-sm text-slate-800">
+        <p className="text-sm text-ink-soft">
           Price {formatRand(deal.inputs.purchasePrice)}
           {' · '}
           Monthly cash flow {formatRand(cashFlow)}
@@ -143,14 +143,14 @@ export function DealsPage() {
     body = (
       <Card>
         <p>Sign in, or continue as a guest, to see your saved deals.</p>
-        <Link to="/sign-in" className="mt-2 inline-block font-medium text-brand-dark underline">
+        <Link to="/sign-in" className="mt-2 inline-block font-medium text-brand-link underline">
           Sign in or continue as guest
         </Link>
       </Card>
     );
   } else if (deals === null && !error) {
     body = (
-      <p role="status" className="text-slate-800">
+      <p role="status" className="text-ink-soft">
         Loading your deals…
       </p>
     );
@@ -173,10 +173,10 @@ export function DealsPage() {
     body = (
       <Card>
         <p className="font-medium">No saved deals yet.</p>
-        <p className="mt-1 text-sm text-slate-800">
+        <p className="mt-1 text-sm text-ink-soft">
           Analyse a deal in the calculator and choose Save deal to keep it here.
         </p>
-        <Link to="/" className="mt-3 inline-block font-medium text-brand-dark underline">
+        <Link to="/" className="mt-3 inline-block font-medium text-brand-link underline">
           Go to the calculator
         </Link>
       </Card>
@@ -186,7 +186,7 @@ export function DealsPage() {
       <Card>
         <SectionTitle icon={FolderOpen}>Saved deals</SectionTitle>
         {deleteError ? <ErrorNote>{deleteError}</ErrorNote> : null}
-        <ul className="mt-2 divide-y divide-slate-200">
+        <ul className="mt-2 divide-y divide-line">
           {deals.map((deal) => (
             <DealRow key={deal.id} deal={deal} onDelete={remove} />
           ))}
@@ -199,10 +199,10 @@ export function DealsPage() {
     <div className="space-y-4">
       <h1 className="text-4xl font-semibold">My deals</h1>
       {user?.isGuest ? (
-        <p role="note" className="rounded-xl bg-brand-soft p-3 text-sm text-slate-900">
+        <p role="note" className="rounded-xl bg-brand-soft p-3 text-sm text-ink">
           You are a guest, so these deals are deleted
           {user.expiresAt ? ` on ${formatMoment(user.expiresAt)}` : ' after 24 hours'}.{' '}
-          <Link to="/register" className="font-medium text-brand-dark underline">
+          <Link to="/register" className="font-medium text-brand-link underline">
             Register to keep them
           </Link>
         </p>

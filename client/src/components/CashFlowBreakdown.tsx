@@ -23,7 +23,7 @@ function Row(props: { label: string; amount: number; scale: number; barClass: st
         <span>{props.label}</span>
         <span className="font-semibold">{formatRand(props.amount)}</span>
       </div>
-      <div aria-hidden="true" className="mt-1 h-3 rounded-full bg-slate-100">
+      <div aria-hidden="true" className="mt-1 h-3 rounded-full bg-surface-hover">
         <div className={`h-3 rounded-full ${props.barClass}`} style={{ width: `${width}%` }} />
       </div>
     </li>
@@ -48,13 +48,13 @@ export function CashFlowBreakdown({ monthlyRent, monthlyCosts, result }: CashFlo
           Where each month’s money goes
         </SectionTitle>
         <ul className="mt-4 space-y-4">
-          <Row label="Rent coming in" amount={monthlyRent} scale={scale} barClass="bg-slate-800" />
+          <Row label="Rent coming in" amount={monthlyRent} scale={scale} barClass="bg-bar-rent" />
           <Row label="Bond payment" amount={result.monthlyBond} scale={scale} barClass="bg-bond" />
           <Row
             label="Rates, levies and upkeep"
             amount={monthlyCosts}
             scale={scale}
-            barClass="bg-slate-400"
+            barClass="bg-bar-costs"
           />
         </ul>
         <p className="mt-4 font-medium">{verdict}</p>

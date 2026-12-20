@@ -33,14 +33,14 @@ export function TextField(props: TextFieldProps) {
 
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-900">
+      <label htmlFor={id} className="block text-sm font-medium text-ink">
         {label}
       </label>
       <div
-        className={`mt-1 flex items-center rounded-xl border bg-slate-50 focus-within:bg-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 ${
+        className={`mt-1 flex items-center rounded-xl border bg-surface-muted focus-within:bg-surface has-focus-visible:outline-3 has-focus-visible:outline-offset-2 ${
           error
-            ? 'border-red-700 has-focus-visible:outline-red-700'
-            : 'border-slate-300 has-focus-visible:outline-brand'
+            ? 'border-danger-line has-focus-visible:outline-danger-line'
+            : 'border-line-strong has-focus-visible:outline-focus'
         }`}
       >
         <input
@@ -54,7 +54,7 @@ export function TextField(props: TextFieldProps) {
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className="min-h-11 w-full min-w-0 rounded-xl bg-transparent px-3 py-2 text-lg text-slate-900 focus-visible:outline-none"
+          className="min-h-11 w-full min-w-0 rounded-xl bg-transparent px-3 py-2 text-lg text-ink focus-visible:outline-none"
         />
         {isPassword ? (
           <button
@@ -64,7 +64,7 @@ export function TextField(props: TextFieldProps) {
             onClick={() => {
               setShown((now) => !now);
             }}
-            className="mr-1 flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-3 text-sm font-medium text-slate-900 hover:bg-slate-200"
+            className="mr-1 flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-3 text-sm font-medium text-ink hover:bg-chip"
           >
             {shown ? <EyeOff size={16} /> : <Eye size={16} />}
             {shown ? 'Hide' : 'Show'}
@@ -72,7 +72,7 @@ export function TextField(props: TextFieldProps) {
         ) : null}
       </div>
       {hint ? (
-        <p id={hintId} className="mt-1 text-xs text-slate-700">
+        <p id={hintId} className="mt-1 text-xs text-ink-soft">
           {hint}
         </p>
       ) : null}
@@ -80,7 +80,7 @@ export function TextField(props: TextFieldProps) {
         <p
           id={errorId}
           role="alert"
-          className="mt-1 flex items-start gap-1 text-sm font-medium text-red-800"
+          className="mt-1 flex items-start gap-1 text-sm font-medium text-danger"
         >
           <CircleAlert size={16} className="mt-0.5 shrink-0" />
           {error}

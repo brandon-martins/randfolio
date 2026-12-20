@@ -31,13 +31,13 @@ export interface ResultsProps {
 function Tile(props: { icon: LucideIcon; label: string; value: string; note?: string }) {
   const Icon = props.icon;
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
-      <dt className="flex items-center gap-2 text-sm text-slate-700">
+    <div className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line sm:p-5">
+      <dt className="flex items-center gap-2 text-sm text-ink-soft">
         <Icon size={16} />
         {props.label}
       </dt>
-      <dd className="mt-1 text-3xl font-bold text-slate-900">{props.value}</dd>
-      {props.note ? <p className="mt-1 text-xs text-slate-700">{props.note}</p> : null}
+      <dd className="mt-1 text-3xl font-bold text-ink">{props.value}</dd>
+      {props.note ? <p className="mt-1 text-xs text-ink-soft">{props.note}</p> : null}
     </div>
   );
 }
@@ -83,19 +83,17 @@ export function Results({ inputs, result }: ResultsProps) {
       <dl className="mt-3 grid grid-cols-2 gap-3">
         <div
           className={`rounded-2xl p-6 col-span-2 ${
-            positive
-              ? 'bg-emerald-50 ring-1 ring-emerald-200'
-              : 'bg-brand-soft ring-1 ring-violet-200'
+            positive ? 'bg-good-soft ring-1 ring-good-line' : 'bg-brand-soft ring-1 ring-brand-line'
           }`}
         >
-          <dt className="flex items-center gap-2 text-sm font-medium text-slate-800">
+          <dt className="flex items-center gap-2 text-sm font-medium text-ink-soft">
             <CashFlowIcon size={18} />
             Monthly cash flow
           </dt>
-          <dd className="mt-1 text-5xl font-bold tracking-tight text-slate-900">
+          <dd className="mt-1 text-5xl font-bold tracking-tight text-ink">
             {formatRand(result.monthlyCashFlow)}
           </dd>
-          <p className="mt-2 text-slate-800">{cashFlowNote(result.monthlyCashFlow)}</p>
+          <p className="mt-2 text-ink-soft">{cashFlowNote(result.monthlyCashFlow)}</p>
         </div>
         <Tile
           icon={Wallet}
@@ -129,7 +127,7 @@ export function Results({ inputs, result }: ResultsProps) {
         <Tile icon={Hourglass} label="Cash needed is earned back in" value={breakEven} />
       </dl>
 
-      <details className="group mt-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <details className="group mt-3 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-line">
         <summary className={SUMMARY_CLASSES}>
           <SummaryLabel icon={CircleDollarSign}>Where the buying costs come from</SummaryLabel>
         </summary>
@@ -137,14 +135,14 @@ export function Results({ inputs, result }: ResultsProps) {
           <caption className="sr-only">Buying costs in rands</caption>
           <tbody>
             {lines.map(([label, amount]) => (
-              <tr key={label} className="border-t border-slate-200">
+              <tr key={label} className="border-t border-line">
                 <th scope="row" className="py-2 pr-4 text-left font-normal">
                   {label}
                 </th>
                 <td className="py-2 text-right">{formatRand(amount)}</td>
               </tr>
             ))}
-            <tr className="border-t-2 border-slate-400 font-semibold">
+            <tr className="border-t-2 border-line-heavy font-semibold">
               <th scope="row" className="py-2 pr-4 text-left">
                 Total buying costs
               </th>
@@ -152,7 +150,7 @@ export function Results({ inputs, result }: ResultsProps) {
             </tr>
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-slate-700">
+        <p className="mt-2 text-xs text-ink-soft">
           Bond registration and legal costs are estimates. Ask your attorney for a quote.
         </p>
       </details>

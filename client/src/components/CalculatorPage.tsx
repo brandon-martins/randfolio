@@ -103,10 +103,10 @@ export function CalculatorPage({
           onSubmit={(event) => {
             event.preventDefault();
           }}
-          className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"
+          className="space-y-4 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-line"
         >
           <SectionTitle icon={Settings2}>Parameters</SectionTitle>
-          <p className="text-sm text-slate-800">
+          <p className="text-sm text-ink-soft">
             {saved
               ? 'Change any figure and the results update as you type. Save changes to keep them.'
               : 'This is an example deal. Replace each figure with your own and the results update as you type.'}
@@ -149,7 +149,7 @@ export function CalculatorPage({
         {form.inputs && form.assumptions && analysis ? (
           <>
             <Results inputs={form.inputs} result={analysis} />
-            <p className="text-sm text-slate-800" data-testid="assumptions-used">
+            <p className="text-sm text-ink-soft" data-testid="assumptions-used">
               {changed.length === 0
                 ? 'Projection assumptions: the defaults.'
                 : `Projection assumptions changed from the defaults: ${changed
@@ -167,7 +167,7 @@ export function CalculatorPage({
             <Projection rows={analysis.projection} />
           </>
         ) : (
-          <div role="status" className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+          <div role="status" className="rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line">
             <SectionTitle icon={ChartLine}>Results</SectionTitle>
             <p className="mt-2">Fix the highlighted fields to see the results.</p>
           </div>

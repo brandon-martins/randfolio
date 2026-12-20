@@ -2,6 +2,7 @@ import { Calculator, FolderOpen, LogIn, LogOut, UserPlus } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { Link, useLocation } from 'react-router';
 import { Logo } from './Logo';
+import { ThemeSwitch } from './ThemeSwitch';
 
 /** A main navigation link, filled in when it is the current page. */
 function NavLink({
@@ -21,7 +22,7 @@ function NavLink({
         to={to}
         aria-current={current ? 'page' : undefined}
         className={`flex items-center gap-2 rounded-full px-4 py-3 ${
-          current ? 'bg-brand text-white' : 'text-slate-900 hover:bg-slate-100'
+          current ? 'bg-brand text-white' : 'text-ink hover:bg-surface-hover'
         }`}
       >
         <Icon size={16} />
@@ -38,7 +39,7 @@ export function Header() {
   const onDeals = path === '/deals' || path.startsWith('/deals/');
 
   return (
-    <header className="border-b border-slate-100">
+    <header className="border-b border-line">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <Link to="/" className="flex items-center gap-2 text-2xl font-semibold">
           <Logo />
@@ -59,18 +60,19 @@ export function Header() {
           role="group"
           className="flex flex-wrap items-center gap-2 text-sm font-medium"
         >
+          <ThemeSwitch />
           {loading ? null : user ? (
             <>
-              <span className="text-slate-800">{user.isGuest ? 'Guest session' : user.email}</span>
+              <span className="text-ink-soft">{user.isGuest ? 'Guest session' : user.email}</span>
               {user.isGuest ? (
-                <Link to="/register" className="rounded-full px-3 py-3 text-brand-dark underline">
+                <Link to="/register" className="rounded-full px-3 py-3 text-brand-link underline">
                   Register to keep your data
                 </Link>
               ) : null}
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="flex items-center gap-2 rounded-full px-4 py-3 hover:bg-slate-100"
+                className="flex items-center gap-2 rounded-full px-4 py-3 hover:bg-surface-hover"
               >
                 <LogOut size={16} />
                 Log out
@@ -81,7 +83,7 @@ export function Header() {
               <Link
                 to="/sign-in"
                 aria-current={path === '/sign-in' ? 'page' : undefined}
-                className="flex items-center gap-2 rounded-full px-4 py-3 hover:bg-slate-100"
+                className="flex items-center gap-2 rounded-full px-4 py-3 hover:bg-surface-hover"
               >
                 <LogIn size={16} />
                 Sign in
@@ -89,7 +91,7 @@ export function Header() {
               <Link
                 to="/register"
                 aria-current={path === '/register' ? 'page' : undefined}
-                className="flex items-center gap-2 rounded-full px-4 py-3 hover:bg-slate-100"
+                className="flex items-center gap-2 rounded-full px-4 py-3 hover:bg-surface-hover"
               >
                 <UserPlus size={16} />
                 Register

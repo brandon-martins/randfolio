@@ -17,7 +17,7 @@ export function SummaryLabel({ icon: Icon, children }: SummaryLabelProps) {
   return (
     <>
       <span className="flex items-center gap-3">
-        <Icon size={20} className="text-brand-dark" />
+        <Icon size={20} className="text-brand-link" />
         {children}
       </span>
       <ChevronDown size={20} className="shrink-0 transition-transform group-open:rotate-180" />

@@ -31,17 +31,17 @@ export function NumberField(props: NumberFieldProps) {
 
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-900">
+      <label htmlFor={id} className="block text-sm font-medium text-ink">
         {label}
       </label>
       <div
-        className={`mt-1 flex items-center rounded-xl border bg-slate-50 focus-within:bg-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 ${
+        className={`mt-1 flex items-center rounded-xl border bg-surface-muted focus-within:bg-surface has-focus-visible:outline-3 has-focus-visible:outline-offset-2 ${
           error
-            ? 'border-red-700 has-focus-visible:outline-red-700'
-            : 'border-slate-300 has-focus-visible:outline-brand'
+            ? 'border-danger-line has-focus-visible:outline-danger-line'
+            : 'border-line-strong has-focus-visible:outline-focus'
         }`}
       >
-        {prefix ? <span className="whitespace-nowrap pl-3 text-slate-700">{prefix}</span> : null}
+        {prefix ? <span className="whitespace-nowrap pl-3 text-ink-soft">{prefix}</span> : null}
         <input
           id={id}
           type="text"
@@ -53,12 +53,12 @@ export function NumberField(props: NumberFieldProps) {
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className="min-h-11 w-full min-w-0 rounded-xl bg-transparent px-3 py-2 text-lg font-medium text-slate-900 focus-visible:outline-none"
+          className="min-h-11 w-full min-w-0 rounded-xl bg-transparent px-3 py-2 text-lg font-medium text-ink focus-visible:outline-none"
         />
-        {suffix ? <span className="whitespace-nowrap pr-3 text-slate-700">{suffix}</span> : null}
+        {suffix ? <span className="whitespace-nowrap pr-3 text-ink-soft">{suffix}</span> : null}
       </div>
       {hint ? (
-        <p id={hintId} className="mt-1 text-xs text-slate-700">
+        <p id={hintId} className="mt-1 text-xs text-ink-soft">
           {hint}
         </p>
       ) : null}
@@ -66,7 +66,7 @@ export function NumberField(props: NumberFieldProps) {
         <p
           id={errorId}
           role="alert"
-          className="mt-1 flex items-start gap-1 text-sm font-medium text-red-800"
+          className="mt-1 flex items-start gap-1 text-sm font-medium text-danger"
         >
           <CircleAlert size={16} className="mt-0.5 shrink-0" />
           {error}
