@@ -3,23 +3,27 @@
 @theme {
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --color-canvas: #f5f6fb;
-  --color-brand: #4f46e5;
-  --color-brand-dark: #3730a3;
-  --color-brand-soft: #eef0ff;
+  --color-brand: #7c3aed;
+  --color-brand-dark: #5b21b6;
+  --color-brand-soft: #f5f3ff;
+  --color-chip: #e2e8f0;
   /*
-   * One colour per money measure, the same in every chart and table. The three were checked
-   * together for colour-blind separation, and the chart also tells them apart by line style.
-   * The same hex values live in components/chartColors.ts.
+   * One colour per money measure, the same in every chart and table. All three are at least
+   * 3:1 against white and were checked together for colour-blind separation, and the chart also
+   * tells them apart by line style. The same hex values live in components/chartColors.ts, and
+   * tests/tokens.test.ts fails if the two drift apart or a contrast limit is broken.
    */
-  --color-value: #4f46e5;
-  --color-bond: #b45309;
-  --color-equity: #15803d;
+  --color-value: #7c3aed;
+  --color-bond: #ea580c;
+  --color-equity: #0d9488;
 }
 
 /* A visible focus ring on every control, for keyboard users. */
-:focus-visible {
-  outline: 3px solid var(--color-brand);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

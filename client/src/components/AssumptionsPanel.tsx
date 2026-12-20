@@ -68,8 +68,8 @@ export function AssumptionsPanel(props: AssumptionsPanelProps) {
         <SummaryLabel icon={SlidersHorizontal}>Assumptions</SummaryLabel>
       </summary>
       <p className="mt-2 text-sm text-slate-800">
-        These are my assumptions, not forecasts. Change any value for this analysis; the results
-        update straight away.
+        These defaults are assumptions, not forecasts. Change any value for this analysis; the
+        results update straight away.
       </p>
       {stale ? (
         <p

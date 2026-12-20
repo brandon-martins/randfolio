@@ -2,7 +2,7 @@
   "name": "randfolio",
   "version": "0.1.0",
   "private": true,
-  "description": "Randfolio: a South African property-investment analyser and portfolio tracker.",
+  "description": "RandFolio: a South African property-investment analyser and portfolio tracker.",
   "type": "module",
   "engines": {
     "node": "26.x"

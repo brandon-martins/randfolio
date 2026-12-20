@@ -12,7 +12,7 @@ async function main(): Promise<void> {
   });
 
   const server = app.listen(config.port, () => {
-    console.log(`Randfolio API listening on port ${config.port} with the ${store.kind} store.`);
+    console.log(`RandFolio API listening on port ${config.port} with the ${store.kind} store.`);
   });
 
   const shutdown = (): void => {

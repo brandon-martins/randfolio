@@ -2,7 +2,7 @@
   "name": "@randfolio/client",
   "version": "0.1.0",
   "private": true,
-  "description": "The Randfolio web app: React 19, Vite and Tailwind 4.",
+  "description": "The RandFolio web app: React 19, Vite and Tailwind 4.",
   "type": "module",
   "scripts": {
     "dev": "vite",

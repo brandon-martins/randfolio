@@ -78,8 +78,8 @@ export function Projection({ rows }: ProjectionProps) {
         </figure>
 
         <p className="mt-2 text-sm text-slate-800">
-          Selling costs and tax are not included. This is an illustration based on my assumptions,
-          not a forecast and not financial advice.
+          Selling costs and tax are not included. This is an illustration based on the stated
+          assumptions, not a forecast and not financial advice.
         </p>
 
         <div

@@ -32,7 +32,7 @@ describe('the calculator page', () => {
   it('shows the example deal with the same figures the core produces', () => {
     render(<CalculatorPage today={TODAY} />);
     const result = expected();
-    const results = screen.getByRole('region', { name: 'Results' });
+    const results = screen.getByRole('region', { name: 'Deal results' });
     expect(within(results).getByText(formatRand(result.cashInvested))).toBeInTheDocument();
     expect(within(results).getByText(formatRand(result.monthlyBond))).toBeInTheDocument();
     expect(within(results).getByText(formatRand(result.monthlyCashFlow))).toBeInTheDocument();
@@ -41,7 +41,7 @@ describe('the calculator page', () => {
 
   it('updates the results as the user types', async () => {
     render(<CalculatorPage today={TODAY} />);
-    const results = screen.getByRole('region', { name: 'Results' });
+    const results = screen.getByRole('region', { name: 'Deal results' });
     expect(within(results).getByText(formatRand(expected().monthlyBond))).toBeInTheDocument();
     await type('Monthly rent', '20000');
     const form = readForm({ ...EXAMPLE_DEAL, monthlyRent: '20000' }, DEFAULT_ASSUMPTION_TEXT);
@@ -64,16 +64,16 @@ describe('the calculator page', () => {
     expect(field).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('alert')).toHaveTextContent('Deposit cannot exceed the price.');
     expect(field).toHaveAccessibleDescription(/Deposit cannot exceed the price/);
-    expect(screen.queryByRole('region', { name: 'Results' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Deal results' })).not.toBeInTheDocument();
     expect(screen.getByText('Fix the highlighted fields to see the results.')).toBeInTheDocument();
     await type('Deposit', '150000');
-    expect(screen.getByRole('region', { name: 'Results' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Deal results' })).toBeInTheDocument();
   });
 
   it('handles a deposit of zero without breaking', async () => {
     render(<CalculatorPage today={TODAY} />);
     await type('Deposit', '0');
-    expect(screen.getByRole('region', { name: 'Results' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Deal results' })).toBeInTheDocument();
     expect(screen.queryByText(/Infinity|NaN/)).not.toBeInTheDocument();
   });
 
@@ -152,7 +152,7 @@ describe('the assumptions panel', () => {
     expect(panel).not.toHaveAttribute('open');
     await userEvent.click(screen.getByText('Assumptions'));
     expect(panel).toHaveAttribute('open');
-    expect(screen.getByText(/my assumptions, not forecasts/)).toBeInTheDocument();
+    expect(screen.getByText(/defaults are assumptions, not forecasts/)).toBeInTheDocument();
     const link = screen.getByRole('link', { name: /PayProp Rental Index/ });
     expect(link).toHaveAttribute('href', expect.stringContaining('payprop.com'));
     expect(screen.getByText(/30 July 2026/)).toBeInTheDocument();
@@ -177,7 +177,7 @@ describe('the assumptions panel', () => {
     await userEvent.click(screen.getByText('Assumptions'));
     await type('Rent growth', '80');
     expect(screen.getByRole('alert')).toHaveTextContent('Rent growth must be from -10 to 30');
-    expect(screen.queryByRole('region', { name: 'Results' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Deal results' })).not.toBeInTheDocument();
   });
 
   it('asks for a review only when the defaults are more than six months old', () => {
@@ -201,7 +201,7 @@ describe('the page', () => {
     );
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
     // The mark is decoration; the link is named by the wordmark.
-    const brand = screen.getByRole('link', { name: 'Randfolio' });
+    const brand = screen.getByRole('link', { name: 'RandFolio' });
     expect(brand).toHaveAttribute('href', '/');
     expect(brand.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getAllByText(/not financial advice/i).length).toBeGreaterThan(0);
@@ -236,8 +236,8 @@ describe('the icons', () => {
       expect(svg).toHaveAttribute('aria-hidden', 'true');
     }
     for (const name of [
-      'The deal',
-      'Results',
+      'Parameters',
+      'Deal results',
       'Where each month\u2019s money goes',
       '20-year projection',
     ]) {

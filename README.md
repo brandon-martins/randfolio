@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/brand/randfolio-mark.svg" alt="Randfolio logo" width="72"></p>
+<p align="center"><img src="docs/brand/randfolio-mark.svg" alt="RandFolio logo" width="72"></p>
 
-# Randfolio
+# RandFolio
 
 > Your property. Your numbers. Your wealth.
 

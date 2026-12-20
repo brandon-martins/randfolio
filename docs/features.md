@@ -1,6 +1,6 @@
-# Randfolio: Product Features
+# RandFolio: Product Features
 
-A high-level view of the features planned for v1.0 of the app (**Randfolio**, repo `randfolio`), drawn from [`spec.md`](../spec.md). Each feature names the user story it serves (1 analyse a deal, 2 save and compare, 3 track what I own) and the pull request that builds it, as listed in the build plan.
+A high-level view of the features planned for v1.0 of the app (**RandFolio**, repo `randfolio`), drawn from [`spec.md`](../spec.md). Each feature names the user story it serves (1 analyse a deal, 2 save and compare, 3 track what I own) and the pull request that builds it, as listed in the build plan.
 
 | #   | Feature                            | Story | PR  |
 | --- | ---------------------------------- | ----- | --- |
@@ -76,7 +76,7 @@ A high-level view of the features planned for v1.0 of the app (**Randfolio**, re
 **UI overview**
 
 - A collapsible panel, closed by default so the main form stays short.
-- Each value labelled "my assumption, not a forecast".
+- Each value labelled "assumption, not a forecast".
 - A "review these assumptions" notice when a default is more than six months old.
 
 ---

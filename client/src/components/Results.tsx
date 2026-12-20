@@ -1,12 +1,12 @@
 import {
   BadgePercent,
-  Banknote,
+  LayoutList,
   Coins,
   Hourglass,
   Landmark,
   Minus,
   Percent,
-  Receipt,
+  CircleDollarSign,
   TrendingDown,
   TrendingUp,
   Wallet,
@@ -70,8 +70,8 @@ export function Results({ inputs, result }: ResultsProps) {
   const CashFlowIcon = positive ? TrendingUp : result.monthlyCashFlow < 0 ? TrendingDown : Minus;
   return (
     <section aria-labelledby="results-heading">
-      <SectionTitle id="results-heading" icon={Banknote}>
-        Results
+      <SectionTitle id="results-heading" icon={LayoutList}>
+        Deal results
       </SectionTitle>
       <p className="sr-only" aria-live="polite">
         Monthly cash flow {formatRand(result.monthlyCashFlow)}. Cash needed{' '}
@@ -82,7 +82,7 @@ export function Results({ inputs, result }: ResultsProps) {
           className={`rounded-2xl p-6 col-span-2 ${
             positive
               ? 'bg-emerald-50 ring-1 ring-emerald-200'
-              : 'bg-brand-soft ring-1 ring-indigo-200'
+              : 'bg-brand-soft ring-1 ring-violet-200'
           }`}
         >
           <dt className="flex items-center gap-2 text-sm font-medium text-slate-800">
@@ -128,7 +128,7 @@ export function Results({ inputs, result }: ResultsProps) {
 
       <details className="group mt-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
         <summary className={SUMMARY_CLASSES}>
-          <SummaryLabel icon={Receipt}>Where the buying costs come from</SummaryLabel>
+          <SummaryLabel icon={CircleDollarSign}>Where the buying costs come from</SummaryLabel>
         </summary>
         <table className="mt-3 w-full text-sm">
           <caption className="sr-only">Buying costs in rands</caption>

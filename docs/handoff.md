@@ -1,4 +1,4 @@
-# Randfolio handoff
+# RandFolio handoff
 
 For anyone, human or agent, picking this project up. Read `spec.md` first; this file adds status, working rules and what to do next. Last updated: 2026-12-14. Figures and their sources are in `docs/data-sources.md`.
 
@@ -7,7 +7,7 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | Item | State                                                                                                                                                                          |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Spec | Draft 9, kept in step with the code.                                                                                                                                           |
-| Name | Randfolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.                                            |
+| Name | RandFolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.                                            |
 | Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14).                                      |
 | Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4), saved deals and properties (PR 5); `client/` calculator and charts (PR 6). |
 
@@ -21,6 +21,7 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | 6   | Client: calculator and charts                                    | Merged    |
 | 7   | Design pass: light theme, result layout, value-bond-equity chart | Merged    |
 | 7b  | Icons (lucide-react) on headings, tiles and buttons              | In review |
+| 7c  | Palette, tokens, focus outline, RandFolio name and logo circle   | In review |
 | 8   | Sign-in screens and saving deals                                 | Planned   |
 | 9   | Compare and rate stress test                                     | Planned   |
 | 10  | My properties, dashboard, CSV export                             | Planned   |
@@ -99,9 +100,9 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - **Shared rules:** the form calls `checkDealInputs` and `checkAssumptions` from core, and a test checks that every message they can produce lands on a field. If core adds a check or changes a message, update `MESSAGE_FIELDS` in `form.ts`.
 - **Tests:** Vitest with jsdom and Testing Library. Testing Library turns no-break spaces into plain ones before matching, so tests that look for rand amounts do the same. Anything that depends on today's date takes a `today` prop; never rely on the real clock in a test.
 - **Charts:** Recharts, lazy-loaded (`Projection.tsx`). Keep what both files need (such as `chartViews.ts`) out of `ProjectionChart.tsx`, or the chart stops being a separate download.
-- **Look and feel (PR 7):** colours are tokens in `client/src/index.css` (`brand`, `value`, `bond`, `equity`, `canvas`), with the chart copies in `components/chartColors.ts`; change both together. Panels use the `Card` component or the same `rounded-2xl` ring classes. Chart views are in `components/chartViews.ts`. Screenshots are in `docs/screenshots/` and should be retaken when the layout changes.
+- **Look and feel (PR 7):** colours are tokens in `client/src/index.css` (`brand`, `brand-dark`, `brand-soft`, `chip`, `canvas`, `value`, `bond`, `equity`), with the chart copies in `components/chartColors.ts`. `tests/tokens.test.ts` fails if the two drift apart or a contrast limit is broken, so change both together and check the palette first. Panels use the `Card` component or the same `rounded-2xl` ring classes. Chart views are in `components/chartViews.ts`. Screenshots are in `docs/screenshots/` and should be retaken when the layout changes.
 - **Icons (7b):** `SectionTitle` (card headings) and `SummaryLabel` (collapsible panels) wrap the icon and the words. For a new icon, import it by name from `lucide-react`; keep the words next to it, and use `aria-label` only on a button that has no text. A test fails if any icon is announced to screen readers.
-- **Logo:** `components/Logo.tsx` draws the mark in the current text colour, so it can be recoloured with a class. The favicon and touch icon are in `client/public/`, and the standalone mark is `docs/brand/randfolio-mark.svg`. The owner holds the original artwork.
+- **Logo:** `components/Logo.tsx` draws a white mark on a circle (`variant` black or brand, size by class). The favicon and touch icon are in `client/public/`, and the standalone mark is `docs/brand/randfolio-mark.svg`. The owner holds the original artwork.
 - **Checked visually** on 2026-12-19 in headless Chrome at 1280 and 500 pixels wide. Not yet checked: a real phone, Safari, a screen reader, and Lighthouse (PR 8).
 
 ## Next action

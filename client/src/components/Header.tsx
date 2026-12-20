@@ -4,11 +4,11 @@ import { Logo } from './Logo';
 /** The bar at the top of every page: the wordmark and the main navigation. */
 export function Header() {
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="border-b border-slate-100">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <a href="/" className="flex items-center gap-2 text-xl font-bold text-brand-dark">
-          <Logo className="h-9 w-8 text-brand" />
-          Randfolio
+        <a href="/" className="flex items-center gap-2 text-2xl font-semibold">
+          <Logo />
+          RandFolio
         </a>
         <nav aria-label="Main">
           <ul className="flex gap-2 text-sm font-medium">
@@ -16,7 +16,7 @@ export function Header() {
               <a
                 href="/"
                 aria-current="page"
-                className="flex items-center gap-2 rounded-full bg-brand-soft px-4 py-2 text-brand-dark"
+                className="flex items-center gap-2 rounded-full bg-brand text-white px-4 py-3"
               >
                 <Calculator size={16} />
                 Calculator

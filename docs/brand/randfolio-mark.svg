@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="150 108 300 340" width="150" height="170"><g fill="none" stroke="#4f46e5" stroke-width="26" stroke-miterlimit="4"><path d="M171 438V295L225 214V438"/><path d="M267 438V176L300 141L332 176V438"/><path d="M374 438V246L428 300V438"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 50 480 480">
+	<circle cx="300" cy="290" r="240" fill="#000"/>
+	<g fill="none" stroke="#fff" stroke-width="26" stroke-miterlimit="4">
+		<path d="M171 438V295L225 214V438"/>
+		<path d="M267 438V176L300 141L332 176V438"/>
+		<path d="M374 438V246L428 300V438"/>
+	</g>
+</svg>
