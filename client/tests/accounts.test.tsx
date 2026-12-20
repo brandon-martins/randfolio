@@ -37,7 +37,7 @@ describe('signing in and out', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Continue as guest' }));
     expect(await screen.findByText('Guest session')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Does this property deal work?' }),
+      await screen.findByRole('heading', { name: 'Does this property deal work?' }),
     ).toBeInTheDocument();
     expect(api.user).toEqual(GUEST);
   });
@@ -49,9 +49,7 @@ describe('signing in and out', () => {
     await type('Password', 'a long password');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('ann@example.com')).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: 'Does this property deal work?' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'My deals', level: 1 })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
     expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
@@ -103,16 +101,35 @@ describe('signing in and out', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Register' }));
     expect(await screen.findByText('ann@example.com')).toBeInTheDocument();
     expect(api.user?.id).toBe(GUEST.id);
-    await follow('My deals');
+    expect(await screen.findByRole('heading', { name: 'My deals', level: 1 })).toBeInTheDocument();
     expect(await screen.findByText('12 Oak Street')).toBeInTheDocument();
   });
 
   it('sends someone who already has an account away from the sign-in page', async () => {
     installFakeApi({ user: MEMBER });
     open('/sign-in');
-    expect(
-      await screen.findByRole('heading', { name: 'Does this property deal work?' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'My deals', level: 1 })).toBeInTheDocument();
+  });
+
+  it('shows and hides the password on request, and only the password', async () => {
+    open('/sign-in');
+    const password = await screen.findByLabelText('Password');
+    expect(password).toHaveAttribute('type', 'password');
+    await userEvent.type(password, 'a long password');
+
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(toggle);
+    expect(password).toHaveAttribute('type', 'text');
+    expect(password).toHaveValue('a long password');
+    expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(password).toHaveAttribute('type', 'password');
+    expect(screen.getAllByRole('button', { name: /password$/ })).toHaveLength(1);
   });
 
   it('reports a network failure in words', async () => {

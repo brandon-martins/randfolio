@@ -7,6 +7,8 @@ import { installFakeApi } from './support/fakeApi';
 beforeEach(() => {
   window.history.pushState(null, '', '/');
   installFakeApi();
+  // jsdom has no scrolling; the app scrolls to the top on every page change.
+  window.scrollTo = vi.fn();
 });
 
 // Testing Library only cleans up on its own when the test runner exposes globals.

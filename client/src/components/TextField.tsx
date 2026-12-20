@@ -1,5 +1,5 @@
-import { CircleAlert } from 'lucide-react';
-import { useId } from 'react';
+import { CircleAlert, Eye, EyeOff } from 'lucide-react';
+import { useId, useState } from 'react';
 
 /** The properties of one labelled text, email or password field. */
 export interface TextFieldProps {
@@ -25,6 +25,8 @@ export interface TextFieldProps {
 export function TextField(props: TextFieldProps) {
   const { label, value, onChange, type = 'text', autoComplete, hint, error, maxLength } = props;
   const id = useId();
+  const [shown, setShown] = useState(false);
+  const isPassword = type === 'password';
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ');
@@ -43,7 +45,7 @@ export function TextField(props: TextFieldProps) {
       >
         <input
           id={id}
-          type={type}
+          type={isPassword && shown ? 'text' : type}
           autoComplete={autoComplete}
           maxLength={maxLength}
           value={value}
@@ -54,6 +56,20 @@ export function TextField(props: TextFieldProps) {
           aria-describedby={describedBy || undefined}
           className="min-h-11 w-full min-w-0 rounded-xl bg-transparent px-3 py-2 text-lg text-slate-900 focus-visible:outline-none"
         />
+        {isPassword ? (
+          <button
+            type="button"
+            aria-pressed={shown}
+            aria-label={shown ? 'Hide password' : 'Show password'}
+            onClick={() => {
+              setShown((now) => !now);
+            }}
+            className="mr-1 flex min-h-11 shrink-0 items-center gap-1 rounded-xl px-3 text-sm font-medium text-slate-900 hover:bg-slate-200"
+          >
+            {shown ? <EyeOff size={16} /> : <Eye size={16} />}
+            {shown ? 'Hide' : 'Show'}
+          </button>
+        ) : null}
       </div>
       {hint ? (
         <p id={hintId} className="mt-1 text-xs text-slate-700">

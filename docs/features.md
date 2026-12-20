@@ -195,11 +195,12 @@ A high-level view of the features planned for v1.0 of the app (**RandFolio**, re
 **User flow**
 
 1. The user chooses to register with an email and password, or to log in with an existing account.
-2. After signing in, they return to what they were doing with their account active.
+2. After signing in or registering, they land on My deals. A new guest returns to the calculator.
 3. To leave, the user chooses to log out.
 
 **UI overview**
 
+- The password field has a **Show** / **Hide** button, so a long password can be checked before sending.
 - Simple register and log-in forms.
 - Clear error messages, for example for a wrong password.
 - Log-out in the navigation bar once signed in.

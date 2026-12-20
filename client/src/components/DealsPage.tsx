@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { deleteDeal, listDeals, type SavedDeal } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { formatDate, formatMoment, formatRand } from '../lib/format';
-import { Link } from '../lib/router';
+import { Link } from 'react-router';
 import { Button } from './Button';
 import { Card } from './Card';
 import { ErrorNote } from './ErrorNote';

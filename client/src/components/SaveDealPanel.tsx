@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import type { Assumptions, DealInputs } from '@randfolio/core';
 import { ApiError, createDeal, problemFor, updateDeal, type SavedDeal } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { Link } from '../lib/router';
+import { Link } from 'react-router';
 import { Button } from './Button';
 import { Card } from './Card';
 import { ErrorNote } from './ErrorNote';
