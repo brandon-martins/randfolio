@@ -36,3 +36,10 @@ export function formatDate(isoDate: string): string {
     timeZone: 'UTC',
   });
 }
+
+/** Formats an ISO 8601 timestamp in the reader's time zone, such as 21 December 2026, 14:05. */
+export function formatMoment(isoTimestamp: string): string {
+  const moment = new Date(isoTimestamp);
+  if (Number.isNaN(moment.getTime())) return isoTimestamp;
+  return moment.toLocaleString('en-ZA', { dateStyle: 'long', timeStyle: 'short' });
+}

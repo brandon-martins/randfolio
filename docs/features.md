@@ -220,7 +220,7 @@ A high-level view of the features planned for v1.0 of the app (**RandFolio**, re
 **UI overview**
 
 - A clearly visible **Continue as guest** button beside the normal sign-in options.
-- A short note that guest data is deleted after 24 hours, with a **Register to keep my data** link.
+- A short note that guest data is deleted after 24 hours, with a **Register to keep my data** link (on the Save deal panel and on My deals, as "Register to keep them").
 
 ---
 

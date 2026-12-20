@@ -6,6 +6,7 @@ import { App } from '../src/App';
 import { ErrorBoundary } from '../src/components/ErrorBoundary';
 import { CalculatorPage } from '../src/components/CalculatorPage';
 import { formatRand as formatRandExact } from '../src/lib/format';
+import { Providers } from './support/providers';
 import { EXAMPLE_DEAL, readForm, DEFAULT_ASSUMPTION_TEXT } from '../src/lib/form';
 
 /** Testing Library turns no-break spaces into plain ones before matching, so do the same here. */
@@ -30,7 +31,7 @@ async function type(label: string, text: string) {
 
 describe('the calculator page', () => {
   it('shows the example deal with the same figures the core produces', () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     const result = expected();
     const results = screen.getByRole('region', { name: 'Deal results' });
     expect(within(results).getByText(formatRand(result.cashInvested))).toBeInTheDocument();
@@ -40,7 +41,7 @@ describe('the calculator page', () => {
   });
 
   it('updates the results as the user types', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     const results = screen.getByRole('region', { name: 'Deal results' });
     expect(within(results).getByText(formatRand(expected().monthlyBond))).toBeInTheDocument();
     await type('Monthly rent', '20000');
@@ -50,7 +51,7 @@ describe('the calculator page', () => {
   });
 
   it('says in words whether the monthly cash flow is a gain or a cost', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     await type('Monthly rent', '1000');
     expect(screen.getByText(/You pay this much towards the deal each month/)).toBeInTheDocument();
     await type('Monthly rent', '40000');
@@ -58,7 +59,7 @@ describe('the calculator page', () => {
   });
 
   it('hides the results and explains the error when the deposit exceeds the price', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     await type('Deposit', '2000000');
     const field = screen.getByLabelText('Deposit');
     expect(field).toHaveAttribute('aria-invalid', 'true');
@@ -71,20 +72,20 @@ describe('the calculator page', () => {
   });
 
   it('handles a deposit of zero without breaking', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     await type('Deposit', '0');
     expect(screen.getByRole('region', { name: 'Deal results' })).toBeInTheDocument();
     expect(screen.queryByText(/Infinity|NaN/)).not.toBeInTheDocument();
   });
 
   it('shows a clear message when the cash is never earned back', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     await type('Monthly rent', '1000');
     expect(screen.getByText('Not within 20 years')).toBeInTheDocument();
   });
 
   it('lists the buying costs, adding up to the total', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     await userEvent.click(screen.getByText('Where the buying costs come from'));
     const table = screen.getByRole('table', { name: 'Buying costs in rands' });
     expect(within(table).getByText('Transfer duty (SARS)')).toBeInTheDocument();
@@ -92,14 +93,14 @@ describe('the calculator page', () => {
   });
 
   it('shows all twenty years in a table', () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     const table = screen.getByRole('table', { name: 'Year-by-year figures in rands' });
     expect(within(table).getAllByRole('row')).toHaveLength(21);
     expect(screen.getByText(/Selling costs and tax are not included/)).toBeInTheDocument();
   });
 
   it('opens on the value, bond and equity chart and lets the user switch its view', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     expect(screen.getByRole('figure')).toHaveAccessibleName(
       'Chart of Value, bond and equity over 20 years',
     );
@@ -126,7 +127,7 @@ describe('the calculator page', () => {
   });
 
   it('shows where each month\u2019s money goes', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     const result = expected();
     const section = screen.getByRole('region', { name: /Where each month/ });
     expect(within(section).getByText(formatRand(13_500))).toBeInTheDocument();
@@ -147,7 +148,7 @@ describe('the calculator page', () => {
 
 describe('the assumptions panel', () => {
   it('is closed at first and shows each source and date when opened', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     const panel = screen.getByText('Assumptions').closest('details')!;
     expect(panel).not.toHaveAttribute('open');
     await userEvent.click(screen.getByText('Assumptions'));
@@ -159,7 +160,7 @@ describe('the assumptions panel', () => {
   });
 
   it('shows a change on the result and resets to the defaults', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     expect(screen.getByTestId('assumptions-used')).toHaveTextContent('the defaults');
     await userEvent.click(screen.getByText('Assumptions'));
     await type('Interest-rate rise (stress test)', '2');
@@ -173,7 +174,7 @@ describe('the assumptions panel', () => {
   });
 
   it('rejects an assumption outside the allowed range', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     await userEvent.click(screen.getByText('Assumptions'));
     await type('Rent growth', '80');
     expect(screen.getByRole('alert')).toHaveTextContent('Rent growth must be from -10 to 30');
@@ -181,10 +182,12 @@ describe('the assumptions panel', () => {
   });
 
   it('asks for a review only when the defaults are more than six months old', () => {
-    const { unmount } = render(<CalculatorPage today={new Date('2027-06-13T00:00:00Z')} />);
+    const { unmount } = render(<CalculatorPage today={new Date('2027-06-13T00:00:00Z')} />, {
+      wrapper: Providers,
+    });
     expect(screen.queryByText(/Review these assumptions/)).not.toBeInTheDocument();
     unmount();
-    render(<CalculatorPage today={new Date('2027-06-15T00:00:00Z')} />);
+    render(<CalculatorPage today={new Date('2027-06-15T00:00:00Z')} />, { wrapper: Providers });
     expect(screen.getByText(/Review these assumptions/)).toBeInTheDocument();
   });
 });
@@ -192,7 +195,7 @@ describe('the assumptions panel', () => {
 describe('the page', () => {
   it('has a skip link, a heading, navigation and the not-advice note', () => {
     render(<App />);
-    expect(screen.getByRole('link', { name: 'Skip to the calculator' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Skip to the content' })).toHaveAttribute(
       'href',
       '#main',
     );
@@ -246,7 +249,7 @@ describe('the icons', () => {
   });
 
   it('show the direction of the monthly cash flow as a shape as well as a sign', async () => {
-    const { container } = render(<CalculatorPage today={TODAY} />);
+    const { container } = render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     const hero = () => screen.getByText('Monthly cash flow').closest('dt')!;
     expect(hero().querySelector('svg')).toHaveClass('lucide-trending-down');
     await type('Monthly rent', '40000');
@@ -255,7 +258,7 @@ describe('the icons', () => {
   });
 
   it('lets a link that opens a new tab say so in words', async () => {
-    render(<CalculatorPage today={TODAY} />);
+    render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     await userEvent.click(screen.getByText('Assumptions'));
     expect(screen.getAllByText('(opens in a new tab)', { exact: false }).length).toBeGreaterThan(0);
   });

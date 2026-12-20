@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { analyseDeal, DEFAULT_ASSUMPTIONS } from '@randfolio/core';
 import {
   DEAL_FIELDS,
   DEFAULT_ASSUMPTION_TEXT,
   EXAMPLE_DEAL,
+  assumptionsToText,
+  dealToText,
   changedAssumptions,
   readForm,
   type AssumptionField,
@@ -12,11 +14,13 @@ import {
   type DealText,
 } from '../lib/form';
 import { Settings2, ChartLine } from 'lucide-react';
+import type { SavedDeal } from '../lib/api';
 import { AssumptionsPanel } from './AssumptionsPanel';
 import { NumberField } from './NumberField';
 import { Projection } from './Projection';
 import { CashFlowBreakdown } from './CashFlowBreakdown';
 import { Results } from './Results';
+import { SaveDealPanel } from './SaveDealPanel';
 import { SectionTitle } from './SectionTitle';
 
 /** What each deal field is called, and its unit. */
@@ -46,16 +50,43 @@ const FIELD_LABELS: Record<
   },
 };
 
+/** The text in the calculator's fields. */
+export interface Draft {
+  /** The deal fields as typed. */
+  deal: DealText;
+  /** The assumption fields as typed. */
+  assumptions: AssumptionText;
+}
+
 /** The properties of the calculator page. */
 export interface CalculatorPageProps {
   /** Today's date; tests pass a fixed one. */
   today?: Date;
+  /** Where to start: a draft kept while the person visited another page. */
+  initial?: Draft;
+  /** A saved deal to open and edit. It wins over `initial`. */
+  savedDeal?: SavedDeal;
+  /** Told about every change, so the draft survives a visit to another page. */
+  onDraftChange?: (draft: Draft) => void;
 }
 
 /** The deal calculator: a form, the results, the assumptions and the projection. */
-export function CalculatorPage({ today = new Date() }: CalculatorPageProps) {
-  const [deal, setDeal] = useState<DealText>(EXAMPLE_DEAL);
-  const [assumptions, setAssumptions] = useState<AssumptionText>(DEFAULT_ASSUMPTION_TEXT);
+export function CalculatorPage({
+  today = new Date(),
+  initial,
+  savedDeal,
+  onDraftChange,
+}: CalculatorPageProps) {
+  const start: Draft = savedDeal
+    ? { deal: dealToText(savedDeal.inputs), assumptions: assumptionsToText(savedDeal.assumptions) }
+    : (initial ?? { deal: EXAMPLE_DEAL, assumptions: DEFAULT_ASSUMPTION_TEXT });
+  const [deal, setDeal] = useState<DealText>(start.deal);
+  const [assumptions, setAssumptions] = useState<AssumptionText>(start.assumptions);
+  const [saved, setSaved] = useState<SavedDeal | null>(savedDeal ?? null);
+
+  useEffect(() => {
+    onDraftChange?.({ deal, assumptions });
+  }, [deal, assumptions, onDraftChange]);
 
   const form = useMemo(() => readForm(deal, assumptions), [deal, assumptions]);
   const analysis = useMemo(
@@ -76,8 +107,9 @@ export function CalculatorPage({ today = new Date() }: CalculatorPageProps) {
         >
           <SectionTitle icon={Settings2}>Parameters</SectionTitle>
           <p className="text-sm text-slate-800">
-            This is an example deal. Replace each figure with your own and the results update as you
-            type.
+            {saved
+              ? 'Change any figure and the results update as you type. Save changes to keep them.'
+              : 'This is an example deal. Replace each figure with your own and the results update as you type.'}
           </p>
           {DEAL_FIELDS.map((field) => (
             <NumberField
@@ -101,6 +133,15 @@ export function CalculatorPage({ today = new Date() }: CalculatorPageProps) {
           onReset={() => {
             setAssumptions(DEFAULT_ASSUMPTION_TEXT);
           }}
+        />
+        <SaveDealPanel
+          current={
+            form.inputs && form.assumptions
+              ? { inputs: form.inputs, assumptions: form.assumptions }
+              : null
+          }
+          saved={saved}
+          onSaved={setSaved}
         />
       </div>
 

@@ -1,15 +1,15 @@
 # RandFolio handoff
 
-For anyone, human or agent, picking this project up. Read `spec.md` first; this file adds status, working rules and what to do next. Last updated: 2026-12-14. Figures and their sources are in `docs/data-sources.md`.
+For anyone, human or agent, picking this project up. Read `spec.md` first; this file adds status, working rules and what to do next. Last updated: 2026-12-20. Figures and their sources are in `docs/data-sources.md`.
 
 ## Status
 
-| Item | State                                                                                                                                                                          |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Spec | Draft 9, kept in step with the code.                                                                                                                                           |
-| Name | RandFolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.                                            |
-| Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14).                                      |
-| Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4), saved deals and properties (PR 5); `client/` calculator and charts (PR 6). |
+| Item | State                                                                                                                                                                                                          |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spec | Draft 9, kept in step with the code.                                                                                                                                                                           |
+| Name | RandFolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.                                                                            |
+| Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14).                                                                      |
+| Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4), saved deals and properties (PR 5); `client/` calculator and charts (PR 6), sign-in and saved deals (PR 8). |
 
 | PR  | Scope                                                            | State     |
 | --- | ---------------------------------------------------------------- | --------- |
@@ -20,9 +20,9 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | 5   | Saved deals and portfolio CRUD                                   | Merged    |
 | 6   | Client: calculator and charts                                    | Merged    |
 | 7   | Design pass: light theme, result layout, value-bond-equity chart | Merged    |
-| 7b  | Icons (lucide-react) on headings, tiles and buttons              | In review |
-| 7c  | Palette, tokens, focus outline, RandFolio name and logo circle   | In review |
-| 8   | Sign-in screens and saving deals                                 | Planned   |
+| 7b  | Icons (lucide-react) on headings, tiles and buttons              | Merged    |
+| 7c  | Palette, tokens, focus outline, RandFolio name and logo circle   | Merged    |
+| 8   | Sign-in screens and saving deals                                 | In review |
 | 9   | Compare and rate stress test                                     | Planned   |
 | 10  | My properties, dashboard, CSV export                             | Planned   |
 | 11  | Vercel deploy, README, Lighthouse, project record                | Planned   |
@@ -95,7 +95,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 
 ## Client notes (PR 6)
 
-- **Run it:** `npm run build -w core`, then `npm run dev -w client` (Vite, usually `http://localhost:5173`). The calculator needs no server. PR 8 will need a Vite `/api` proxy to the API on port 3001.
+- **Run it:** `npm run build -w core`, then `npm run dev -w client` (Vite, usually `http://localhost:5173`). The calculator needs no server. Sign-in and saved deals need the API on port 3001 (see the server notes); Vite forwards `/api` to it.
 - **Layout:** `client/src/lib` holds `parse.ts` (typed text to numbers), `format.ts` (rands, percent, months, dates) and `form.ts` (reads the form and maps the core's problem messages to fields). `client/src/components` holds the page, the results, the assumptions panel, the projection and its lazy-loaded chart.
 - **Shared rules:** the form calls `checkDealInputs` and `checkAssumptions` from core, and a test checks that every message they can produce lands on a field. If core adds a check or changes a message, update `MESSAGE_FIELDS` in `form.ts`.
 - **Tests:** Vitest with jsdom and Testing Library. Testing Library turns no-break spaces into plain ones before matching, so tests that look for rand amounts do the same. Anything that depends on today's date takes a `today` prop; never rely on the real clock in a test.
@@ -105,9 +105,19 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - **Logo:** `components/Logo.tsx` draws a white mark on a circle (`variant` black or brand, size by class). The favicon and touch icon are in `client/public/`, and the standalone mark is `docs/brand/randfolio-mark.svg`. The owner holds the original artwork.
 - **Checked visually** on 2026-12-19 in headless Chrome at 1280 and 500 pixels wide. Not yet checked: a real phone, Safari, a screen reader, and Lighthouse (PR 8).
 
+## Client notes (PR 8)
+
+- **Run it with the API:** two terminals. `npm run dev -w server` (with `USE_MOCK_DATA=true` in `server/.env`) and `npm run dev -w client`. Open the address Vite prints, not port 3001, so the session cookie works.
+- **API client:** `client/src/lib/api.ts` is the only place that calls `fetch`. It sends `Content-Type: application/json` on every write (the server refuses anything else), turns every failure into an `ApiError` with `status`, `code`, `message` and field `details`, and reports a dead network as code `NETWORK`. Use `problemFor(error, 'name')` to show a field problem next to its field.
+- **Session:** `lib/auth.tsx` (`AuthProvider`, `useAuth`) asks `GET /api/auth/me` once on load. The token is an HttpOnly cookie the page cannot read.
+- **Routing:** `lib/router.tsx` is a small router with no package behind it (decision 42). Add a page by adding a branch in `Routes` in `App.tsx` and a link in `Header.tsx`. Hosting must serve `index.html` for every path (PR 11: a Vercel rewrite).
+- **Pages:** `AccountPage` (sign in and register, one component, `mode`), `DealsPage` (list, open, two-step delete), `DealRoute` (`/deals/:id`, opens a saved deal in `CalculatorPage`), and `SaveDealPanel` (inside the calculator). `CalculatorPage` takes `initial`, `savedDeal` and `onDraftChange`; `App` keeps the draft so a visit to the sign-in page loses nothing.
+- **Tests:** `tests/support/fakeApi.ts` replaces `fetch` with an in-memory copy of the API's routes, status codes and error shapes, including the refusal of a write that is not JSON. `setup.ts` installs it before every test, so no test touches a network. Render a single page inside `tests/support/providers.tsx`. The fake can drift from the real API, so after changing a route run both servers and try it by hand; this PR did that with `curl` through the Vite proxy.
+- **Checked on 2026-12-20:** the real API in memory mode through the Vite proxy (guest, save, list, register keeps the deals, a write without JSON gets 415, a wrong password gets the one generic error). Not checked: a real browser end to end, a screen reader, MongoDB with this client.
+
 ## Next action
 
-Build PR 8: the sign-in screens and saving deals. Add a Vite `/api` proxy to the API on port 3001, a client for the PR 4 and PR 5 endpoints (send `Content-Type: application/json` on every write, handle the 409 `LIMIT_REACHED` error), the guest, register, log in and log out screens, the My deals page with open and delete, and a Save deal button on the calculator. Then PR 9 (compare and the stress test) and PR 10 (properties and dashboard).
+Build PR 9: compare two saved deals and the interest-rate stress test (features 5 and 7). Compare reads the user's saved deals through `listDeals`; the stress test uses `stressTest` from core. Then PR 10 (properties, dashboard, CSV export) and PR 11 (deploy). A small docs PR (architecture diagram and API reference) fits before or after PR 9.
 
 ## Keeping this file current
 
