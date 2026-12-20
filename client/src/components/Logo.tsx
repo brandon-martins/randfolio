@@ -1,13 +1,33 @@
+/** Background options for the circular mark. */
+export type LogoVariant = 'black' | 'brand';
+
 /** The properties of the logo mark. */
 export interface LogoProps {
-  /** Extra classes, for size and colour. The mark takes the text colour. */
+  /** Background colour of the circle. Defaults to black. */
+  variant?: LogoVariant;
+  /** Classes for the mark. Replaces the default `size-10`, so include a size, e.g. `size-16`. */
   className?: string;
 }
 
-/** The Randfolio mark: a roofline of rising towers, drawn in one colour. */
-export function Logo({ className = 'h-9 w-8' }: LogoProps) {
+const backgrounds: Record<LogoVariant, string> = {
+  black: 'bg-black',
+  brand: 'bg-brand', // the --color-brand token
+};
+
+/**
+ * The RandFolio mark: a white roofline of towers on a circle.
+ * Falls back to 40px if no size class applies.
+ */
+export function Logo({ variant = 'black', className = 'size-10' }: LogoProps) {
   return (
-    <svg aria-hidden="true" viewBox="150 108 300 340" className={className} fill="none">
+    <svg
+      aria-hidden="true"
+      viewBox="60 50 480 480"
+      fill="none"
+      width="40"
+      height="40"
+      className={`shrink-0 rounded-full text-white ${backgrounds[variant]} ${className}`}
+    >
       <g stroke="currentColor" strokeWidth="26" strokeLinejoin="miter" strokeMiterlimit="4">
         <path d="M171 438V295L225 214V438" />
         <path d="M267 438V176L300 141L332 176V438" />

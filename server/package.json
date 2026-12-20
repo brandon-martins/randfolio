@@ -2,7 +2,7 @@
   "name": "@randfolio/server",
   "version": "0.1.0",
   "private": true,
-  "description": "The Randfolio API: Express 5, Zod validation and a swappable data store.",
+  "description": "The RandFolio API: Express 5, Zod validation and a swappable data store.",
   "type": "module",
   "main": "./dist/index.js",
   "scripts": {

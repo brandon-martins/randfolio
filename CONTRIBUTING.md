@@ -1,6 +1,6 @@
 # Contributing
 
-Randfolio is a solo project, but it is run the way a team project would be: every change goes through a branch, a pull request and green CI. The pull requests double as a readable changelog, and the checks protect `main`.
+RandFolio is a solo project, but it is run the way a team project would be: every change goes through a branch, a pull request and green CI. The pull requests double as a readable changelog, and the checks protect `main`.
 
 ## Quick start
 

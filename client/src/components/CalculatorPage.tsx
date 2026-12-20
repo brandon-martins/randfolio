@@ -11,7 +11,7 @@ import {
   type DealField,
   type DealText,
 } from '../lib/form';
-import { House, ChartLine } from 'lucide-react';
+import { Settings2, ChartLine } from 'lucide-react';
 import { AssumptionsPanel } from './AssumptionsPanel';
 import { NumberField } from './NumberField';
 import { Projection } from './Projection';
@@ -74,7 +74,7 @@ export function CalculatorPage({ today = new Date() }: CalculatorPageProps) {
           }}
           className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"
         >
-          <SectionTitle icon={House}>The deal</SectionTitle>
+          <SectionTitle icon={Settings2}>Parameters</SectionTitle>
           <p className="text-sm text-slate-800">
             This is an example deal. Replace each figure with your own and the results update as you
             type.

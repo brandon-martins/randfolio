@@ -15,15 +15,15 @@ export function App() {
       </a>
       <Header />
       <main id="main" className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="mb-4 text-3xl font-bold">Does this property deal work?</h1>
+        <h1 className="mb-4 text-4xl font-semibold">Does this property deal work?</h1>
         <ErrorBoundary area="calculator">
           <CalculatorPage />
         </ErrorBoundary>
       </main>
-      <footer className="mx-auto flex max-w-6xl items-start gap-2 px-4 pb-8 text-sm text-slate-800">
+      <footer className="mx-auto flex max-w-6xl items-start justify-center gap-2 px-4 pb-8 text-sm text-slate-800">
         <Info size={16} className="mt-0.5 shrink-0" />
         <p>
-          Randfolio is a calculator, not financial advice. Transfer duty follows the SARS rates;
+          RandFolio is a calculator, not financial advice. Transfer duty follows the SARS rates;
           attorney and Deeds Office costs are estimates.
         </p>
       </footer>
