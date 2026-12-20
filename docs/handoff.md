@@ -110,14 +110,14 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - **Run it with the API:** two terminals. `npm run dev -w server` (with `USE_MOCK_DATA=true` in `server/.env`) and `npm run dev -w client`. Open the address Vite prints, not port 3001, so the session cookie works.
 - **API client:** `client/src/lib/api.ts` is the only place that calls `fetch`. It sends `Content-Type: application/json` on every write (the server refuses anything else), turns every failure into an `ApiError` with `status`, `code`, `message` and field `details`, and reports a dead network as code `NETWORK`. Use `problemFor(error, 'name')` to show a field problem next to its field.
 - **Session:** `lib/auth.tsx` (`AuthProvider`, `useAuth`) asks `GET /api/auth/me` once on load. The token is an HttpOnly cookie the page cannot read.
-- **Routing:** `lib/router.tsx` is a small router with no package behind it (decision 42). Add a page by adding a branch in `Routes` in `App.tsx` and a link in `Header.tsx`. Hosting must serve `index.html` for every path (PR 11: a Vercel rewrite).
+- **Routing:** `react-router` in declarative mode (decision 42). Add a page by adding a `<Route>` in `App.tsx` and a link in `Header.tsx`. The calculator's draft lives in `App`, above the routes, so it survives a visit to another page. Hosting must serve `index.html` for every path (PR 11: a Vercel rewrite).
 - **Pages:** `AccountPage` (sign in and register, one component, `mode`), `DealsPage` (list, open, two-step delete), `DealRoute` (`/deals/:id`, opens a saved deal in `CalculatorPage`), and `SaveDealPanel` (inside the calculator). `CalculatorPage` takes `initial`, `savedDeal` and `onDraftChange`; `App` keeps the draft so a visit to the sign-in page loses nothing.
 - **Tests:** `tests/support/fakeApi.ts` replaces `fetch` with an in-memory copy of the API's routes, status codes and error shapes, including the refusal of a write that is not JSON. `setup.ts` installs it before every test, so no test touches a network. Render a single page inside `tests/support/providers.tsx`. The fake can drift from the real API, so after changing a route run both servers and try it by hand; this PR did that with `curl` through the Vite proxy.
 - **Checked on 2026-12-20:** the real API in memory mode through the Vite proxy (guest, save, list, register keeps the deals, a write without JSON gets 415, a wrong password gets the one generic error). Not checked: a real browser end to end, a screen reader, MongoDB with this client.
 
 ## Next action
 
-Build PR 9: compare two saved deals and the interest-rate stress test (features 5 and 7). Compare reads the user's saved deals through `listDeals`; the stress test uses `stressTest` from core. Then PR 10 (properties, dashboard, CSV export) and PR 11 (deploy). A small docs PR (architecture diagram and API reference) fits before or after PR 9.
+After the small "Deal results" heading-in-a-card tidy-up and the architecture and API docs PR, build PR 9: compare two saved deals and the interest-rate stress test (features 5 and 7). Compare reads the user's saved deals through `listDeals`; the stress test uses `stressTest` from core. Then PR 10 (properties, dashboard, CSV export) and PR 11 (deploy). A small docs PR (architecture diagram and API reference) fits before or after PR 9.
 
 ## Keeping this file current
 

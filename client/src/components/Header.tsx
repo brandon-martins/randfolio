@@ -1,6 +1,6 @@
 import { Calculator, FolderOpen, LogIn, LogOut, UserPlus } from 'lucide-react';
 import { useAuth } from '../lib/auth';
-import { Link, useRouter } from '../lib/router';
+import { Link, useLocation } from 'react-router';
 import { Logo } from './Logo';
 
 /** A main navigation link, filled in when it is the current page. */
@@ -33,7 +33,7 @@ function NavLink({
 
 /** The bar at the top of every page: the wordmark, the main navigation and the account actions. */
 export function Header() {
-  const { path } = useRouter();
+  const { pathname: path } = useLocation();
   const { user, loading, logout } = useAuth();
   const onDeals = path === '/deals' || path.startsWith('/deals/');
 

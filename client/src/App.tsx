@@ -1,41 +1,44 @@
 import { Info } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AccountPage } from './components/AccountPage';
 import { CalculatorPage, type Draft } from './components/CalculatorPage';
 import { DealRoute } from './components/DealRoute';
 import { DealsPage } from './components/DealsPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
+import { BrowserRouter, Link, Route, Routes, useLocation, useParams } from 'react-router';
 import { AuthProvider } from './lib/auth';
-import { Link, RouterProvider, useRouter } from './lib/router';
 
-/** The page for the current path. */
-function Routes() {
-  const { path } = useRouter();
-  // The calculator keeps what was typed while the person visits another page and comes back.
-  const [draft, setDraft] = useState<Draft | undefined>(undefined);
-
-  if (path === '/') {
-    return (
-      <>
-        <h1 className="mb-4 text-4xl font-semibold">Does this property deal work?</h1>
-        <ErrorBoundary area="calculator">
-          <CalculatorPage {...(draft ? { initial: draft } : {})} onDraftChange={setDraft} />
-        </ErrorBoundary>
-      </>
-    );
-  }
-  if (path === '/sign-in') return <AccountPage key="login" mode="login" />;
-  if (path === '/register') return <AccountPage key="register" mode="register" />;
-  if (path === '/deals') return <DealsPage />;
-  const opened = /^\/deals\/([^/]+)$/.exec(path);
-  if (opened?.[1]) {
-    return (
-      <ErrorBoundary area="deal">
-        <DealRoute id={decodeURIComponent(opened[1])} />
+/** The calculator, with the figures kept while the person visits another page. */
+function CalculatorRoute({
+  draft,
+  onDraftChange,
+}: {
+  draft: Draft | undefined;
+  onDraftChange: (draft: Draft) => void;
+}) {
+  return (
+    <>
+      <h1 className="mb-4 text-4xl font-semibold">Does this property deal work?</h1>
+      <ErrorBoundary area="calculator">
+        <CalculatorPage {...(draft ? { initial: draft } : {})} onDraftChange={onDraftChange} />
       </ErrorBoundary>
-    );
-  }
+    </>
+  );
+}
+
+/** Opens the saved deal named in the address. */
+function OpenedDeal() {
+  const { id } = useParams();
+  return (
+    <ErrorBoundary area="deal">
+      <DealRoute id={id ?? ''} />
+    </ErrorBoundary>
+  );
+}
+
+/** Shown for an address with nothing behind it. */
+function NotFound() {
   return (
     <>
       <h1 className="mb-4 text-4xl font-semibold">Page not found</h1>
@@ -49,10 +52,21 @@ function Routes() {
   );
 }
 
+/** Starts the next page at the top, as a full page load would. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 /** The whole page: skip link, header, the current page and a footer note. */
 export function App() {
+  // Kept here, above the pages, so the figures survive a visit to another page.
+  const [draft, setDraft] = useState<Draft | undefined>(undefined);
   return (
-    <RouterProvider>
+    <BrowserRouter>
       <AuthProvider>
         <div className="min-h-screen bg-canvas text-slate-900">
           <a
@@ -61,9 +75,20 @@ export function App() {
           >
             Skip to the content
           </a>
+          <ScrollToTop />
           <Header />
           <main id="main" className="mx-auto max-w-6xl px-4 py-6">
-            <Routes />
+            <Routes>
+              <Route
+                path="/"
+                element={<CalculatorRoute draft={draft} onDraftChange={setDraft} />}
+              />
+              <Route path="/sign-in" element={<AccountPage mode="login" />} />
+              <Route path="/register" element={<AccountPage mode="register" />} />
+              <Route path="/deals" element={<DealsPage />} />
+              <Route path="/deals/:id" element={<OpenedDeal />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
           </main>
           <footer className="mx-auto flex max-w-6xl items-start justify-center gap-2 px-4 pb-8 text-sm text-slate-800">
             <Info size={16} className="mt-0.5 shrink-0" />
@@ -74,6 +99,6 @@ export function App() {
           </footer>
         </div>
       </AuthProvider>
-    </RouterProvider>
+    </BrowserRouter>
   );
 }

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
+import { BrowserRouter } from 'react-router';
 import { AuthProvider } from '../../src/lib/auth';
-import { RouterProvider } from '../../src/lib/router';
 
 /** The router and account state a page needs when it is rendered without the whole app. */
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <RouterProvider>
+    <BrowserRouter>
       <AuthProvider>{children}</AuthProvider>
-    </RouterProvider>
+    </BrowserRouter>
   );
 }

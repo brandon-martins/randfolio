@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ApiError, getDeal, type SavedDeal } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { Link } from '../lib/router';
+import { Link } from 'react-router';
 import { Card } from './Card';
 import { CalculatorPage } from './CalculatorPage';
 import { ErrorNote } from './ErrorNote';

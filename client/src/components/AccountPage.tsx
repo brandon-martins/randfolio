@@ -2,7 +2,7 @@ import { LogIn, UserPlus } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError, problemFor } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { Link, useRouter } from '../lib/router';
+import { Link, useNavigate } from 'react-router';
 import { Button } from './Button';
 import { Card } from './Card';
 import { ErrorNote } from './ErrorNote';
@@ -32,7 +32,7 @@ const COPY = {
 /** Sign in or register, with a one-click way to try the app as a guest. */
 export function AccountPage({ mode }: { mode: AccountMode }) {
   const { user, login, register, continueAsGuest } = useAuth();
-  const { navigate } = useRouter();
+  const navigate = useNavigate();
   const copy = COPY[mode];
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,16 +41,19 @@ export function AccountPage({ mode }: { mode: AccountMode }) {
 
   // Someone with an account has nothing to do here; a guest may still register.
   useEffect(() => {
-    if (user && !user.isGuest) navigate('/');
+    if (user && !user.isGuest) navigate('/deals', { replace: true });
   }, [user, navigate]);
 
-  /** Runs one account action, shows what went wrong, and goes back to the calculator on success. */
-  async function run(action: () => Promise<void>) {
+  /**
+   * Runs one account action and shows what went wrong. Signing in or registering needs no
+   * `to`: the effect above sends anyone with an account to My deals. A guest goes to `to`.
+   */
+  async function run(action: () => Promise<void>, to?: string) {
     setBusy(true);
     setError(null);
     try {
       await action();
-      navigate('/');
+      if (to) navigate(to);
     } catch (failure) {
       setError(failure);
       setBusy(false);
@@ -123,7 +126,7 @@ export function AccountPage({ mode }: { mode: AccountMode }) {
             variant="secondary"
             disabled={busy}
             className="mt-3"
-            onClick={() => void run(continueAsGuest)}
+            onClick={() => void run(continueAsGuest, '/')}
           >
             Continue as guest
           </Button>
