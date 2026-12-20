@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react';
 import { CalculatorPage } from './components/CalculatorPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
@@ -19,9 +20,12 @@ export function App() {
           <CalculatorPage />
         </ErrorBoundary>
       </main>
-      <footer className="mx-auto max-w-6xl px-4 pb-8 text-sm text-slate-800">
-        Randfolio is a calculator, not financial advice. Transfer duty follows the SARS rates;
-        attorney and Deeds Office costs are estimates.
+      <footer className="mx-auto flex max-w-6xl items-start gap-2 px-4 pb-8 text-sm text-slate-800">
+        <Info size={16} className="mt-0.5 shrink-0" />
+        <p>
+          Randfolio is a calculator, not financial advice. Transfer duty follows the SARS rates;
+          attorney and Deeds Office costs are estimates.
+        </p>
       </footer>
     </div>
   );

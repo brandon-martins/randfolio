@@ -1,3 +1,4 @@
+import { CircleAlert } from 'lucide-react';
 import { useId } from 'react';
 
 /** The properties of one labelled text field. */
@@ -60,7 +61,12 @@ export function NumberField(props: NumberFieldProps) {
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} role="alert" className="mt-1 text-sm font-medium text-red-800">
+        <p
+          id={errorId}
+          role="alert"
+          className="mt-1 flex items-start gap-1 text-sm font-medium text-red-800"
+        >
+          <CircleAlert size={16} className="mt-0.5 shrink-0" />
           {error}
         </p>
       ) : null}

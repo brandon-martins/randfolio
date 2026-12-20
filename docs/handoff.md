@@ -19,7 +19,8 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | 4   | Guests and accounts                                              | Merged    |
 | 5   | Saved deals and portfolio CRUD                                   | Merged    |
 | 6   | Client: calculator and charts                                    | Merged    |
-| 7   | Design pass: light theme, result layout, value-bond-equity chart | In review |
+| 7   | Design pass: light theme, result layout, value-bond-equity chart | Merged    |
+| 7b  | Icons (lucide-react) on headings, tiles and buttons              | In review |
 | 8   | Sign-in screens and saving deals                                 | Planned   |
 | 9   | Compare and rate stress test                                     | Planned   |
 | 10  | My properties, dashboard, CSV export                             | Planned   |
@@ -99,6 +100,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - **Tests:** Vitest with jsdom and Testing Library. Testing Library turns no-break spaces into plain ones before matching, so tests that look for rand amounts do the same. Anything that depends on today's date takes a `today` prop; never rely on the real clock in a test.
 - **Charts:** Recharts, lazy-loaded (`Projection.tsx`). Keep what both files need (such as `chartViews.ts`) out of `ProjectionChart.tsx`, or the chart stops being a separate download.
 - **Look and feel (PR 7):** colours are tokens in `client/src/index.css` (`brand`, `value`, `bond`, `equity`, `canvas`), with the chart copies in `components/chartColors.ts`; change both together. Panels use the `Card` component or the same `rounded-2xl` ring classes. Chart views are in `components/chartViews.ts`. Screenshots are in `docs/screenshots/` and should be retaken when the layout changes.
+- **Icons (7b):** `SectionTitle` (card headings) and `SummaryLabel` (collapsible panels) wrap the icon and the words. For a new icon, import it by name from `lucide-react`; keep the words next to it, and use `aria-label` only on a button that has no text. A test fails if any icon is announced to screen readers.
 - **Logo:** `components/Logo.tsx` draws the mark in the current text colour, so it can be recoloured with a class. The favicon and touch icon are in `client/public/`, and the standalone mark is `docs/brand/randfolio-mark.svg`. The owner holds the original artwork.
 - **Checked visually** on 2026-12-19 in headless Chrome at 1280 and 500 pixels wide. Not yet checked: a real phone, Safari, a screen reader, and Lighthouse (PR 8).
 

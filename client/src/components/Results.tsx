@@ -1,5 +1,21 @@
+import {
+  BadgePercent,
+  Banknote,
+  Coins,
+  Hourglass,
+  Landmark,
+  Minus,
+  Percent,
+  Receipt,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import type { DealInputs, DealResult } from '@randfolio/core';
 import { PROJECTION_YEARS } from '@randfolio/core';
+import { SectionTitle } from './SectionTitle';
+import { SUMMARY_CLASSES, SummaryLabel } from './SummaryLabel';
 import { formatMonths, formatPercent, formatRand } from '../lib/format';
 
 /** The properties of the results summary. */
@@ -11,10 +27,14 @@ export interface ResultsProps {
 }
 
 /** One headline figure with its label and a short explanation. */
-function Tile(props: { label: string; value: string; note?: string }) {
+function Tile(props: { icon: LucideIcon; label: string; value: string; note?: string }) {
+  const Icon = props.icon;
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5">
-      <dt className="text-sm text-slate-700">{props.label}</dt>
+      <dt className="flex items-center gap-2 text-sm text-slate-700">
+        <Icon size={16} />
+        {props.label}
+      </dt>
       <dd className="mt-1 text-3xl font-bold text-slate-900">{props.value}</dd>
       {props.note ? <p className="mt-1 text-xs text-slate-700">{props.note}</p> : null}
     </div>
@@ -46,11 +66,13 @@ export function Results({ inputs, result }: ResultsProps) {
   ];
 
   const positive = result.monthlyCashFlow > 0;
+  // The arrow repeats the sign in a shape, so the direction never rests on colour alone.
+  const CashFlowIcon = positive ? TrendingUp : result.monthlyCashFlow < 0 ? TrendingDown : Minus;
   return (
     <section aria-labelledby="results-heading">
-      <h2 id="results-heading" className="text-xl font-semibold">
+      <SectionTitle id="results-heading" icon={Banknote}>
         Results
-      </h2>
+      </SectionTitle>
       <p className="sr-only" aria-live="polite">
         Monthly cash flow {formatRand(result.monthlyCashFlow)}. Cash needed{' '}
         {formatRand(result.cashInvested)}.
@@ -63,29 +85,36 @@ export function Results({ inputs, result }: ResultsProps) {
               : 'bg-brand-soft ring-1 ring-indigo-200'
           }`}
         >
-          <dt className="text-sm font-medium text-slate-800">Monthly cash flow</dt>
+          <dt className="flex items-center gap-2 text-sm font-medium text-slate-800">
+            <CashFlowIcon size={18} />
+            Monthly cash flow
+          </dt>
           <dd className="mt-1 text-5xl font-bold tracking-tight text-slate-900">
             {formatRand(result.monthlyCashFlow)}
           </dd>
           <p className="mt-2 text-slate-800">{cashFlowNote(result.monthlyCashFlow)}</p>
         </div>
         <Tile
+          icon={Wallet}
           label="Cash needed"
           value={formatRand(result.cashInvested)}
           note={`Deposit ${formatRand(inputs.deposit)} plus buying costs ${formatRand(costs.total)}.`}
         />
         <Tile
+          icon={Landmark}
           label="Monthly bond payment"
           value={formatRand(result.monthlyBond)}
           note={`On ${formatRand(result.loanAmount)} at ${formatPercent(result.analysedRate)}.`}
         />
-        <Tile label="Gross yield" value={formatPercent(result.grossYieldPercent)} />
+        <Tile icon={Percent} label="Gross yield" value={formatPercent(result.grossYieldPercent)} />
         <Tile
+          icon={BadgePercent}
           label="Net yield"
           value={formatPercent(result.netYieldPercent)}
           note="Before the bond."
         />
         <Tile
+          icon={Coins}
           label="Cash-on-cash return"
           value={
             result.cashOnCashPercent === null
@@ -94,11 +123,13 @@ export function Results({ inputs, result }: ResultsProps) {
           }
           note="First-year cash flow divided by cash needed."
         />
-        <Tile label="Cash needed is earned back in" value={breakEven} />
+        <Tile icon={Hourglass} label="Cash needed is earned back in" value={breakEven} />
       </dl>
 
-      <details className="mt-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-        <summary className="cursor-pointer font-medium">Where the buying costs come from</summary>
+      <details className="group mt-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <summary className={SUMMARY_CLASSES}>
+          <SummaryLabel icon={Receipt}>Where the buying costs come from</SummaryLabel>
+        </summary>
         <table className="mt-3 w-full text-sm">
           <caption className="sr-only">Buying costs in rands</caption>
           <tbody>

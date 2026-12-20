@@ -1,3 +1,4 @@
+import { ExternalLink, RotateCcw, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import {
   DEFAULTS_REVIEWED_ON,
   DEFAULT_ASSUMPTIONS,
@@ -13,6 +14,7 @@ import {
 } from '../lib/form';
 import { formatDate } from '../lib/format';
 import { NumberField } from './NumberField';
+import { SUMMARY_CLASSES, SummaryLabel } from './SummaryLabel';
 
 /** The properties of the assumptions panel. */
 export interface AssumptionsPanelProps {
@@ -61,16 +63,24 @@ export function AssumptionsPanel(props: AssumptionsPanelProps) {
   const stale = isStale(DEFAULTS_REVIEWED_ON, today);
 
   return (
-    <details className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-      <summary className="cursor-pointer font-medium">Assumptions</summary>
+    <details className="group rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <summary className={SUMMARY_CLASSES}>
+        <SummaryLabel icon={SlidersHorizontal}>Assumptions</SummaryLabel>
+      </summary>
       <p className="mt-2 text-sm text-slate-800">
         These are my assumptions, not forecasts. Change any value for this analysis; the results
         update straight away.
       </p>
       {stale ? (
-        <p role="note" className="mt-2 rounded-md border border-amber-700 bg-amber-50 p-2 text-sm">
-          Review these assumptions: the defaults were last checked on{' '}
-          {formatDate(DEFAULTS_REVIEWED_ON)}, more than six months ago.
+        <p
+          role="note"
+          className="mt-2 flex items-start gap-2 rounded-xl border border-amber-700 bg-amber-50 p-2 text-sm"
+        >
+          <TriangleAlert size={18} className="mt-0.5 shrink-0" />
+          <span>
+            Review these assumptions: the defaults were last checked on{' '}
+            {formatDate(DEFAULTS_REVIEWED_ON)}, more than six months ago.
+          </span>
         </p>
       ) : null}
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
@@ -99,6 +109,8 @@ export function AssumptionsPanel(props: AssumptionsPanelProps) {
                     target="_blank"
                   >
                     {detail.figure.source}
+                    <ExternalLink size={12} className="ml-1 inline" />
+                    <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                   , {detail.figure.value}% as at {formatDate(detail.figure.asAt)}.
                 </p>
@@ -110,8 +122,9 @@ export function AssumptionsPanel(props: AssumptionsPanelProps) {
       <button
         type="button"
         onClick={onReset}
-        className="mt-4 min-h-11 rounded-xl border border-slate-500 px-4 font-medium"
+        className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-500 px-4 font-medium"
       >
+        <RotateCcw size={16} />
         Reset to defaults
       </button>
     </details>

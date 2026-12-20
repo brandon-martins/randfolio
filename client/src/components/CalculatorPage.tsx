@@ -11,11 +11,13 @@ import {
   type DealField,
   type DealText,
 } from '../lib/form';
+import { House, ChartLine } from 'lucide-react';
 import { AssumptionsPanel } from './AssumptionsPanel';
 import { NumberField } from './NumberField';
 import { Projection } from './Projection';
 import { CashFlowBreakdown } from './CashFlowBreakdown';
 import { Results } from './Results';
+import { SectionTitle } from './SectionTitle';
 
 /** What each deal field is called, and its unit. */
 const FIELD_LABELS: Record<
@@ -72,7 +74,7 @@ export function CalculatorPage({ today = new Date() }: CalculatorPageProps) {
           }}
           className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200"
         >
-          <h2 className="text-xl font-semibold">The deal</h2>
+          <SectionTitle icon={House}>The deal</SectionTitle>
           <p className="text-sm text-slate-800">
             This is an example deal. Replace each figure with your own and the results update as you
             type.
@@ -125,7 +127,7 @@ export function CalculatorPage({ today = new Date() }: CalculatorPageProps) {
           </>
         ) : (
           <div role="status" className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-            <h2 className="text-xl font-semibold">Results</h2>
+            <SectionTitle icon={ChartLine}>Results</SectionTitle>
             <p className="mt-2">Fix the highlighted fields to see the results.</p>
           </div>
         )}

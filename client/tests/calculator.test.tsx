@@ -223,6 +223,44 @@ describe('the page', () => {
   });
 });
 
+describe('the icons', () => {
+  it('are decoration: every icon is hidden from screen readers and the headings keep their names', async () => {
+    const { container } = render(<App />);
+    await userEvent.click(screen.getByText('Assumptions'));
+    const icons = container.querySelectorAll('svg.lucide');
+    expect(icons.length).toBeGreaterThan(15);
+    for (const icon of icons)
+      expect(icon, icon.getAttribute('class') ?? '').toHaveAttribute('aria-hidden', 'true');
+    // Every svg outside the chart is either an icon or the logo, and none is announced.
+    for (const svg of container.querySelectorAll('svg:not(.recharts-surface)')) {
+      expect(svg).toHaveAttribute('aria-hidden', 'true');
+    }
+    for (const name of [
+      'The deal',
+      'Results',
+      'Where each month\u2019s money goes',
+      '20-year projection',
+    ]) {
+      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
+    }
+  });
+
+  it('show the direction of the monthly cash flow as a shape as well as a sign', async () => {
+    const { container } = render(<CalculatorPage today={TODAY} />);
+    const hero = () => screen.getByText('Monthly cash flow').closest('dt')!;
+    expect(hero().querySelector('svg')).toHaveClass('lucide-trending-down');
+    await type('Monthly rent', '40000');
+    expect(hero().querySelector('svg')).toHaveClass('lucide-trending-up');
+    expect(container).toBeTruthy();
+  });
+
+  it('lets a link that opens a new tab say so in words', async () => {
+    render(<CalculatorPage today={TODAY} />);
+    await userEvent.click(screen.getByText('Assumptions'));
+    expect(screen.getAllByText('(opens in a new tab)', { exact: false }).length).toBeGreaterThan(0);
+  });
+});
+
 describe('the error boundary', () => {
   it('shows a message and recovers when Retry is pressed', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
