@@ -22,6 +22,8 @@ Planned address: [randfolio.brandonmartins.co.za](https://randfolio.brandonmarti
 | [`spec.md`](./spec.md)                                           | Purpose, scope, rules, build plan and the decisions log                |
 | [`docs/handoff.md`](./docs/handoff.md)                           | Status, working rules and what to do next                              |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md)                           | Workflow, commit titles, code style, comments, dependencies            |
+| [`docs/architecture.md`](./docs/architecture.md)                 | How the packages, server layers and data fit together, with diagrams   |
+| [`docs/api.md`](./docs/api.md)                                   | Every API route, its rules and its errors                              |
 | [`docs/dependency-decisions.md`](./docs/dependency-decisions.md) | Dependencies held back from their latest version                       |
 | [`AGENTS.md`](./AGENTS.md)                                       | Rules for AI assistants                                                |
 
