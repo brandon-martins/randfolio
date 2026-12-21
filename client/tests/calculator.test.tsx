@@ -164,9 +164,10 @@ describe('the assumptions panel', () => {
     expect(screen.getByTestId('assumptions-used')).toHaveTextContent('the defaults');
     await userEvent.click(screen.getByText('Assumptions'));
     await type('Interest-rate rise (stress test)', '2');
-    expect(screen.getByTestId('assumptions-used')).toHaveTextContent(
-      'rateRisePoints 2 (default 0)',
-    );
+    const used = screen.getByTestId('assumptions-used');
+    expect(used).toHaveAttribute('role', 'note');
+    expect(used).toHaveTextContent('Interest-rate rise (stress test) 2 points (default 0)');
+    expect(used).not.toHaveTextContent('rateRisePoints');
     expect(screen.getByText('12.75%', { exact: false })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
     expect(screen.getByTestId('assumptions-used')).toHaveTextContent('the defaults');

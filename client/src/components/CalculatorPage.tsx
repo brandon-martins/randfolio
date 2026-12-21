@@ -15,10 +15,11 @@ import {
 } from '../lib/form';
 import { Settings2, ChartLine } from 'lucide-react';
 import type { SavedDeal } from '../lib/api';
-import { AssumptionsPanel } from './AssumptionsPanel';
+import { AssumptionsPanel, assumptionLabel } from './AssumptionsPanel';
 import { NumberField } from './NumberField';
 import { Projection } from './Projection';
 import { CashFlowBreakdown } from './CashFlowBreakdown';
+import { InfoNote } from './InfoNote';
 import { Results } from './Results';
 import { SaveDealPanel } from './SaveDealPanel';
 import { SectionTitle } from './SectionTitle';
@@ -149,16 +150,27 @@ export function CalculatorPage({
         {form.inputs && form.assumptions && analysis ? (
           <>
             <Results inputs={form.inputs} result={analysis} />
-            <p className="text-sm text-ink-soft" data-testid="assumptions-used">
-              {changed.length === 0
-                ? 'Projection assumptions: the defaults.'
-                : `Projection assumptions changed from the defaults: ${changed
-                    .map(
-                      (field) =>
-                        `${field} ${form.assumptions?.[field]} (default ${DEFAULT_ASSUMPTIONS[field]})`,
-                    )
-                    .join(', ')}.`}
-            </p>
+            {changed.length === 0 ? (
+              <InfoNote data-testid="assumptions-used">
+                Projection assumptions: the defaults.
+              </InfoNote>
+            ) : (
+              <InfoNote variant="box" data-testid="assumptions-used">
+                <p className="font-medium">The results use assumptions you changed</p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                  {changed.map((field) => {
+                    const unit = field === 'rateRisePoints' ? ' points' : '% a year';
+                    return (
+                      <li key={field}>
+                        {assumptionLabel(field)} {form.assumptions?.[field]}
+                        {unit} (default {DEFAULT_ASSUMPTIONS[field]}
+                        {field === 'rateRisePoints' ? '' : '%'})
+                      </li>
+                    );
+                  })}
+                </ul>
+              </InfoNote>
+            )}
             <CashFlowBreakdown
               monthlyRent={form.inputs.monthlyRent}
               monthlyCosts={form.inputs.monthlyCosts}

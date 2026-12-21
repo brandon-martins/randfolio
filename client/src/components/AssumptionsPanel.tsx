@@ -30,6 +30,11 @@ export interface AssumptionsPanelProps {
   today: Date;
 }
 
+/** The name a person sees for an assumption. */
+export function assumptionLabel(field: AssumptionField): string {
+  return DETAILS[field].label;
+}
+
 /** What each assumption is called and where its default comes from. */
 const DETAILS: Record<
   AssumptionField,
