@@ -350,3 +350,60 @@ describe('the API client', () => {
     });
   });
 });
+
+describe('the menu on a small screen', () => {
+  it('opens and closes with the Menu button, and says which state it is in', async () => {
+    open();
+    const menu = await screen.findByRole('button', { name: 'Menu' });
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+    expect(menu).toHaveAttribute('aria-controls', 'site-menu');
+    expect(document.getElementById('site-menu')).toHaveClass('hidden');
+
+    await userEvent.click(menu);
+    expect(menu).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById('site-menu')).toHaveClass('flex');
+    expect(document.getElementById('site-menu')).not.toHaveClass('hidden');
+
+    await userEvent.click(menu);
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('keeps the links and account actions inside the menu', async () => {
+    open();
+    await screen.findByRole('button', { name: 'Menu' });
+    const menu = document.getElementById('site-menu')!;
+    expect(within(menu).getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+    expect(within(menu).getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+    expect(within(menu).getByRole('group', { name: 'Colour theme' })).toBeInTheDocument();
+  });
+
+  it('closes when a link is followed', async () => {
+    open();
+    const button = await screen.findByRole('button', { name: 'Menu' });
+    await userEvent.click(button);
+    await userEvent.click(
+      within(document.getElementById('site-menu')!).getByRole('link', { name: 'My deals' }),
+    );
+    await screen.findByRole('heading', { name: 'My deals', level: 1 });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes when the link to the page already open is chosen', async () => {
+    open();
+    const button = await screen.findByRole('button', { name: 'Menu' });
+    await userEvent.click(button);
+    await userEvent.click(
+      within(document.getElementById('site-menu')!).getByRole('link', { name: 'Calculator' }),
+    );
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes on Escape and puts focus back on the button', async () => {
+    open();
+    const button = await screen.findByRole('button', { name: 'Menu' });
+    await userEvent.click(button);
+    await userEvent.keyboard('{Escape}');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
+  });
+});

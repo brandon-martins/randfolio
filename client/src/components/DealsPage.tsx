@@ -8,6 +8,7 @@ import { Link } from 'react-router';
 import { Button } from './Button';
 import { Card } from './Card';
 import { ErrorNote } from './ErrorNote';
+import { InfoNote } from './InfoNote';
 import { SectionTitle } from './SectionTitle';
 
 /** The monthly cash flow of a saved deal, worked out by the same core the calculator uses. */
@@ -199,13 +200,13 @@ export function DealsPage() {
     <div className="space-y-4">
       <h1 className="text-4xl font-semibold">My deals</h1>
       {user?.isGuest ? (
-        <p role="note" className="rounded-xl bg-brand-soft p-3 text-sm text-ink">
+        <InfoNote variant="box">
           You are a guest, so these deals are deleted
           {user.expiresAt ? ` on ${formatMoment(user.expiresAt)}` : ' after 24 hours'}.{' '}
           <Link to="/register" className="font-medium text-brand-link underline">
             Register to keep them
           </Link>
-        </p>
+        </InfoNote>
       ) : null}
       {body}
     </div>

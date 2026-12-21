@@ -6,7 +6,7 @@ import {
   Landmark,
   Minus,
   Percent,
-  CircleDollarSign,
+  DollarSign,
   TrendingDown,
   TrendingUp,
   Wallet,
@@ -15,6 +15,7 @@ import {
 import type { DealInputs, DealResult } from '@randfolio/core';
 import { PROJECTION_YEARS } from '@randfolio/core';
 import { Card } from './Card';
+import { InfoNote } from './InfoNote';
 import { SectionTitle } from './SectionTitle';
 import { SUMMARY_CLASSES, SummaryLabel } from './SummaryLabel';
 import { formatMonths, formatPercent, formatRand } from '../lib/format';
@@ -129,7 +130,7 @@ export function Results({ inputs, result }: ResultsProps) {
 
       <details className="group mt-3 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-line">
         <summary className={SUMMARY_CLASSES}>
-          <SummaryLabel icon={CircleDollarSign}>Where the buying costs come from</SummaryLabel>
+          <SummaryLabel icon={DollarSign}>Where the buying costs come from</SummaryLabel>
         </summary>
         <table className="mt-3 w-full text-sm">
           <caption className="sr-only">Buying costs in rands</caption>
@@ -150,9 +151,9 @@ export function Results({ inputs, result }: ResultsProps) {
             </tr>
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-ink-soft">
+        <InfoNote className="mt-2">
           Bond registration and legal costs are estimates. Ask your attorney for a quote.
-        </p>
+        </InfoNote>
       </details>
     </section>
   );

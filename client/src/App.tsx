@@ -1,4 +1,3 @@
-import { Info } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AccountPage } from './components/AccountPage';
 import { CalculatorPage, type Draft } from './components/CalculatorPage';
@@ -6,6 +5,7 @@ import { DealRoute } from './components/DealRoute';
 import { DealsPage } from './components/DealsPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
+import { InfoBadge } from './components/InfoNote';
 import { BrowserRouter, Link, Route, Routes, useLocation, useParams } from 'react-router';
 import { AuthProvider } from './lib/auth';
 import { ThemeProvider } from './lib/theme';
@@ -92,8 +92,8 @@ export function App() {
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </main>
-            <footer className="mx-auto flex max-w-6xl items-start justify-center gap-2 px-4 pb-8 text-sm text-ink-soft">
-              <Info size={16} className="mt-0.5 shrink-0" />
+            <footer className="mx-auto flex max-w-6xl items-start gap-2 px-4 pb-8 text-sm text-ink-soft">
+              <InfoBadge className="mt-0.5" />
               <p>
                 RandFolio is a calculator, not financial advice. Transfer duty follows the SARS
                 rates; attorney and Deeds Office costs are estimates.

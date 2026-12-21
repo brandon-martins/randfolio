@@ -7,6 +7,7 @@ import { Link } from 'react-router';
 import { Button } from './Button';
 import { Card } from './Card';
 import { ErrorNote } from './ErrorNote';
+import { InfoNote } from './InfoNote';
 import { SectionTitle } from './SectionTitle';
 import { TextField } from './TextField';
 
@@ -117,12 +118,12 @@ export function SaveDealPanel({ current, saved, onSaved }: SaveDealPanelProps) {
           ) : null}
         </p>
         {user.isGuest ? (
-          <p className="text-xs text-ink-soft">
+          <InfoNote>
             Guest deals are deleted after 24 hours.{' '}
             <Link to="/register" className="font-medium text-brand-link underline">
               Register to keep them
             </Link>
-          </p>
+          </InfoNote>
         ) : null}
       </form>
     </Card>

@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router';
 import { Button } from './Button';
 import { Card } from './Card';
 import { ErrorNote } from './ErrorNote';
+import { InfoNote } from './InfoNote';
 import { SectionTitle } from './SectionTitle';
 import { TextField } from './TextField';
 
@@ -78,11 +79,11 @@ export function AccountPage({ mode }: { mode: AccountMode }) {
     <div className="mx-auto max-w-md space-y-4">
       <h1 className="sr-only">{copy.title}</h1>
       {guest ? (
-        <p role="note" className="rounded-xl bg-brand-soft p-3 text-sm text-ink">
+        <InfoNote variant="box">
           {mode === 'register'
             ? 'You are using a temporary guest session. Registering keeps the deals you saved.'
             : 'You are using a temporary guest session. Signing in to another account leaves the guest deals behind.'}
-        </p>
+        </InfoNote>
       ) : null}
       <Card>
         <form aria-label={copy.title} onSubmit={submit} noValidate className="space-y-4">
