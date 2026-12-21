@@ -1,12 +1,12 @@
 # RandFolio handoff
 
-For anyone, human or agent, picking this project up. Read `spec.md` first; this file adds status, working rules and what to do next. Last updated: 2026-12-20. Figures and their sources are in `docs/data-sources.md`.
+For anyone, human or agent, picking this project up. Read `spec.md` first; this file adds status, working rules and what to do next. Last updated: 2026-12-21. Figures and their sources are in `docs/data-sources.md`.
 
 ## Status
 
 | Item | State                                                                                                                                                                                                          |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spec | Draft 9, kept in step with the code.                                                                                                                                                                           |
+| Spec | Draft 15, kept in step with the code.                                                                                                                                                                          |
 | Name | RandFolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.                                                                            |
 | Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14).                                                                      |
 | Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4), saved deals and properties (PR 5); `client/` calculator and charts (PR 6), sign-in and saved deals (PR 8). |
@@ -26,7 +26,8 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | 8b  | react-router, show-password button, land on My deals             | Merged    |
 | 8c  | Deal results heading in a card                                   | Merged    |
 | 8d  | Dark mode: named colour tokens, theme switch, dark chart palette | Merged    |
-| 8e  | Menu button on phones, shared info notes, left-aligned footer    | In review |
+| 8e  | Menu button on phones, shared info notes, left-aligned footer    | Merged    |
+| 8f  | Architecture diagrams and API reference                          | In review |
 | 9   | Compare and rate stress test                                     | Planned   |
 | 10  | My properties, dashboard, CSV export                             | Planned   |
 | 11  | Vercel deploy, README, Lighthouse, project record                | Planned   |
@@ -43,7 +44,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 4. Prettier is authoritative: single quotes, two spaces, print width 100, LF line endings.
 5. Dependencies: the latest stable release of every package, caret ranges, no `latest`, no pre-releases. Any exception is recorded in a GitHub issue, `docs/dependency-decisions.md` and a comment in `.github/dependabot.yml`. Run `npm outdated` and `npm audit` before any PR that changes dependencies. Never copy an old `package.json` or lockfile over a newer one.
 6. Comments: a one-line `/** */` on every export, `//` comments that explain why, sentence case with a full stop, 100 columns, no commented-out code, no TODO. The same text goes into `CONTRIBUTING.md` in PR 1.
-7. Decisions go in the spec's decisions log. Update the README when behaviour or setup changes.
+7. Decisions go in the spec's decisions log. Update the README when behaviour or setup changes, and `docs/api.md` or `docs/architecture.md` in the same PR that changes a route, a limit, a field or how the parts connect.
 8. Never commit, print or paste secrets. `.env` is ignored and only `.env.example` is tracked. Rotate anything that is exposed.
 9. Never backdate commits.
 10. No agent attribution in commit messages or PR descriptions: no `Co-Authored-By` or session lines, and no "generated with" footer.
@@ -121,7 +122,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 
 ## Next action
 
-After the small "Deal results" heading-in-a-card tidy-up and the architecture and API docs PR, build PR 9: compare two saved deals and the interest-rate stress test (features 5 and 7). Compare reads the user's saved deals through `listDeals`; the stress test uses `stressTest` from core. Then PR 10 (properties, dashboard, CSV export) and PR 11 (deploy). A small docs PR (architecture diagram and API reference) fits before or after PR 9.
+Build PR 9: compare two saved deals and the interest-rate stress test (features 5 and 7). Compare reads the user's saved deals through `listDeals`; the stress test uses `stressTest` from core. Then PR 10 (properties, dashboard, CSV export) and PR 11 (deploy).
 
 ## Keeping this file current
 
