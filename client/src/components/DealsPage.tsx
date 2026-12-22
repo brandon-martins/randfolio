@@ -1,10 +1,10 @@
 import { analyseDeal } from '@randfolio/core';
-import { FolderOpen, Trash2 } from 'lucide-react';
+import { FolderOpen, Scale, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { deleteDeal, listDeals, type SavedDeal } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { formatDate, formatMoment, formatRand } from '../lib/format';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Button } from './Button';
 import { Card } from './Card';
 import { ErrorNote } from './ErrorNote';
@@ -17,25 +17,46 @@ function cashFlowOf(deal: SavedDeal): number {
 }
 
 /** One saved deal in the list, with Open and a two-step Delete. */
-function DealRow({ deal, onDelete }: { deal: SavedDeal; onDelete: (id: string) => Promise<void> }) {
+function DealRow({
+  deal,
+  onDelete,
+  choice,
+}: {
+  deal: SavedDeal;
+  onDelete: (id: string) => Promise<void>;
+  /** Present when deals can be ticked for comparing. */
+  choice?: { checked: boolean; disabled: boolean; onToggle: () => void };
+}) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const cashFlow = cashFlowOf(deal);
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 py-4">
-      <div className="min-w-0">
-        <p className="truncate text-lg font-semibold">{deal.name}</p>
-        <p className="text-sm text-ink-soft">
-          Price {formatRand(deal.inputs.purchasePrice)}
-          {' · '}
-          Monthly cash flow {formatRand(cashFlow)}
-          {cashFlow < 0 ? ' (short)' : cashFlow > 0 ? ' (positive)' : ''}
-          {' · '}
-          Changed {formatDate(deal.updatedAt.slice(0, 10))}
-        </p>
+    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        {choice ? (
+          <input
+            type="checkbox"
+            aria-label={`Select ${deal.name} to compare`}
+            className="mt-1 size-5 shrink-0 accent-brand"
+            checked={choice.checked}
+            disabled={choice.disabled}
+            onChange={choice.onToggle}
+          />
+        ) : null}
+        <div className="min-w-0 flex-1">
+          <p className="break-words text-lg font-semibold">{deal.name}</p>
+          <p className="text-sm text-ink-soft">
+            Price {formatRand(deal.inputs.purchasePrice)}
+            {' · '}
+            Monthly cash flow {formatRand(cashFlow)}
+            {cashFlow < 0 ? ' (short)' : cashFlow > 0 ? ' (positive)' : ''}
+            {' · '}
+            Changed {formatDate(deal.updatedAt.slice(0, 10))}
+          </p>
+        </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {confirming ? (
           <>
             <span className="text-sm font-medium">Delete {deal.name}?</span>
@@ -72,7 +93,7 @@ function DealRow({ deal, onDelete }: { deal: SavedDeal; onDelete: (id: string) =
               Open
             </Link>
             <Button
-              variant="secondary"
+              variant="danger-quiet"
               aria-label={`Delete ${deal.name}`}
               onClick={() => {
                 setConfirming(true);
@@ -99,6 +120,8 @@ export function DealsPage() {
     error?: string;
   } | null>(null);
   const [deleteError, setDeleteError] = useState('');
+  const [chosen, setChosen] = useState<string[]>([]);
+  const navigate = useNavigate();
   const userId = user?.id;
   const key = `${userId ?? ''}:${attempt}`;
 
@@ -127,6 +150,7 @@ export function DealsPage() {
     setDeleteError('');
     try {
       await deleteDeal(id);
+      setChosen((current) => current.filter((other) => other !== id));
       setResult((current) =>
         current?.deals
           ? { ...current, deals: current.deals.filter((deal) => deal.id !== id) }
@@ -187,9 +211,48 @@ export function DealsPage() {
       <Card>
         <SectionTitle icon={FolderOpen}>Saved deals</SectionTitle>
         {deleteError ? <ErrorNote>{deleteError}</ErrorNote> : null}
+        {deals.length >= 2 ? (
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <p className="text-sm text-ink-soft" role="status">
+              {chosen.length === 2
+                ? 'Two deals chosen.'
+                : `Tick two deals to compare them (${chosen.length} of 2 chosen).`}
+            </p>
+            <Button
+              variant="secondary"
+              disabled={chosen.length !== 2}
+              onClick={() => {
+                const [first, second] = chosen;
+                if (first && second) void navigate(`/compare/${first}/${second}`);
+              }}
+            >
+              <Scale size={16} />
+              Compare
+            </Button>
+          </div>
+        ) : null}
         <ul className="mt-2 divide-y divide-line">
           {deals.map((deal) => (
-            <DealRow key={deal.id} deal={deal} onDelete={remove} />
+            <DealRow
+              key={deal.id}
+              deal={deal}
+              onDelete={remove}
+              {...(deals.length >= 2
+                ? {
+                    choice: {
+                      checked: chosen.includes(deal.id),
+                      disabled: chosen.length >= 2 && !chosen.includes(deal.id),
+                      onToggle: () => {
+                        setChosen((current) =>
+                          current.includes(deal.id)
+                            ? current.filter((other) => other !== deal.id)
+                            : [...current, deal.id],
+                        );
+                      },
+                    },
+                  }
+                : {})}
+            />
           ))}
         </ul>
       </Card>

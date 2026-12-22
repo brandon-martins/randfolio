@@ -81,7 +81,8 @@ describe('the calculator page', () => {
   it('shows a clear message when the cash is never earned back', async () => {
     render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
     await type('Monthly rent', '1000');
-    expect(screen.getByText('Not within 20 years')).toBeInTheDocument();
+    const results = screen.getByRole('region', { name: 'Deal results' });
+    expect(within(results).getByText('Not within 20 years')).toBeInTheDocument();
   });
 
   it('lists the buying costs, adding up to the total', async () => {
@@ -168,7 +169,8 @@ describe('the assumptions panel', () => {
     expect(used).toHaveAttribute('role', 'note');
     expect(used).toHaveTextContent('Interest-rate rise (stress test) 2 points (default 0)');
     expect(used).not.toHaveTextContent('rateRisePoints');
-    expect(screen.getByText('12.75%', { exact: false })).toBeInTheDocument();
+    const results = screen.getByRole('region', { name: 'Deal results' });
+    expect(within(results).getByText('12.75%', { exact: false })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
     expect(screen.getByTestId('assumptions-used')).toHaveTextContent('the defaults');
     expect(screen.getByLabelText('Interest-rate rise (stress test)')).toHaveValue('0');
@@ -251,7 +253,8 @@ describe('the icons', () => {
 
   it('show the direction of the monthly cash flow as a shape as well as a sign', async () => {
     const { container } = render(<CalculatorPage today={TODAY} />, { wrapper: Providers });
-    const hero = () => screen.getByText('Monthly cash flow').closest('dt')!;
+    const results = () => screen.getByRole('region', { name: 'Deal results' });
+    const hero = () => within(results()).getByText('Monthly cash flow').closest('dt')!;
     expect(hero().querySelector('svg')).toHaveClass('lucide-trending-down');
     await type('Monthly rent', '40000');
     expect(hero().querySelector('svg')).toHaveClass('lucide-trending-up');

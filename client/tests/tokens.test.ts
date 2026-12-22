@@ -57,6 +57,7 @@ const PAIRS: [text: string, on: string, minimum: number][] = [
   ['danger', 'surface-muted', 4.5],
   ['danger', 'danger-soft', 4.5],
   ['danger-strong', 'danger-soft', 4.5],
+  ['ink', 'surface-hover', 4.5],
   // Non-text parts: the focus outline, borders that mark a field, chart lines and bars.
   ['focus', 'surface', 3],
   ['focus', 'canvas', 3],

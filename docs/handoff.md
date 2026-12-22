@@ -27,8 +27,8 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | 8c  | Deal results heading in a card                                   | Merged    |
 | 8d  | Dark mode: named colour tokens, theme switch, dark chart palette | Merged    |
 | 8e  | Menu button on phones, shared info notes, left-aligned footer    | Merged    |
-| 8f  | Architecture diagrams and API reference                          | In review |
-| 9   | Compare and rate stress test                                     | Planned   |
+| 8f  | Architecture diagrams and API reference                          | Merged    |
+| 9   | Compare and rate stress test                                     | In review |
 | 10  | My properties, dashboard, CSV export                             | Planned   |
 | 11  | Vercel deploy, README, Lighthouse, project record                | Planned   |
 
@@ -122,7 +122,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 
 ## Next action
 
-Build PR 9: compare two saved deals and the interest-rate stress test (features 5 and 7). Compare reads the user's saved deals through `listDeals`; the stress test uses `stressTest` from core. Then PR 10 (properties, dashboard, CSV export) and PR 11 (deploy).
+Build PR 10 (properties, dashboard, CSV export), then PR 11 (deploy). Two small items wait for a quiet moment: switch password hashing from scrypt to Argon2id with Node's built-in `crypto.argon2` (no package; old scrypt hashes keep working and are upgraded at the next sign-in; its own PR because it is security code), and the Playwright smoke test in CI (sign in, save, reload, still there).
 
 ## Keeping this file current
 

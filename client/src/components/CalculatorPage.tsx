@@ -23,6 +23,7 @@ import { InfoNote } from './InfoNote';
 import { Results } from './Results';
 import { SaveDealPanel } from './SaveDealPanel';
 import { SectionTitle } from './SectionTitle';
+import { StressTest } from './StressTest';
 
 /** What each deal field is called, and its unit. */
 const FIELD_LABELS: Record<
@@ -176,6 +177,7 @@ export function CalculatorPage({
               monthlyCosts={form.inputs.monthlyCosts}
               result={analysis}
             />
+            <StressTest inputs={form.inputs} assumptions={form.assumptions} />
             <Projection rows={analysis.projection} />
           </>
         ) : (
