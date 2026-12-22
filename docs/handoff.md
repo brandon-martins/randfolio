@@ -29,8 +29,8 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | 8e  | Menu button on phones, shared info notes, left-aligned footer    | Merged    |
 | 8f  | Architecture diagrams and API reference                          | Merged    |
 | 9   | Compare and rate stress test                                     | Merged    |
-| 10  | My properties (list, add, change, delete)                        | In review |
-| 10b | Portfolio dashboard                                              | Planned   |
+| 10  | My properties (list, add, change, delete)                        | Merged    |
+| 10b | Portfolio dashboard                                              | In review |
 | 10c | Export CSV on My deals and My properties                         | Planned   |
 | 11  | Vercel deploy, README, Lighthouse, project record                | Planned   |
 
@@ -124,7 +124,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 
 ## Next action
 
-Build PR 10b (portfolio dashboard: totals from `analyseProperty` in core, each property's share of value and cash flow, an empty state linking to My properties), then PR 10c (Export CSV on both lists), then PR 11 (deploy). Two small items wait for a quiet moment: switch password hashing from scrypt to Argon2id with Node's built-in `crypto.argon2` (no package; old scrypt hashes keep working and are upgraded at the next sign-in; its own PR because it is security code), and the Playwright smoke test in CI (sign in, save, reload, still there).
+Build PR 10c (Export CSV on both lists), then PR 11 (deploy). Two small items wait for a quiet moment: switch password hashing from scrypt to Argon2id with Node's built-in `crypto.argon2` (no package; old scrypt hashes keep working and are upgraded at the next sign-in; its own PR because it is security code), and the Playwright smoke test in CI (sign in, save, reload, still there).
 
 ## Keeping this file current
 
