@@ -136,7 +136,7 @@ curl -b jar.txt -H 'Content-Type: application/json' -X POST http://localhost:300
 
 ## Properties
 
-A property is something the person already owns. The routes work exactly like the deals routes (`GET`, `POST` on `/api/properties`; `GET`, `PATCH`, `DELETE` on `/api/properties/:id`), with the JSON key `property` or `properties`, the same limit of 50 and the same expiry for guests. No page uses them yet (PR 10).
+A property is something the person already owns. The routes work exactly like the deals routes (`GET`, `POST` on `/api/properties`; `GET`, `PATCH`, `DELETE` on `/api/properties/:id`), with the JSON key `property` or `properties`, the same limit of 50 and the same expiry for guests. The My properties page uses them.
 
 Body for `POST`, all required, unknown fields rejected:
 

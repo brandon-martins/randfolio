@@ -1,6 +1,6 @@
 import { DEFAULT_ASSUMPTIONS } from '@randfolio/core';
 import { vi } from 'vitest';
-import type { PublicUser, SavedDeal } from '../../src/lib/api';
+import type { PropertyDraft, PublicUser, SavedDeal, SavedProperty } from '../../src/lib/api';
 
 /** How the fake API starts. */
 export interface FakeApiOptions {
@@ -8,6 +8,8 @@ export interface FakeApiOptions {
   user?: PublicUser | null;
   /** Deals already saved. */
   deals?: SavedDeal[];
+  /** Properties already recorded. */
+  properties?: SavedProperty[];
   /** How many deals one user may keep. */
   limit?: number;
   /** Accounts that already exist, as email to password. */
@@ -34,6 +36,8 @@ export interface FakeApi {
   user: PublicUser | null;
   /** The saved deals now. */
   deals: SavedDeal[];
+  /** The recorded properties now. */
+  properties: SavedProperty[];
   /** Every request, in order. */
   calls: RecordedCall[];
   /** Make later requests fail as if the network were down. */
@@ -78,10 +82,63 @@ export function installFakeApi(options: FakeApiOptions = {}): FakeApi {
   const state: FakeApi = {
     user: options.user ?? null,
     deals: options.deals ?? [],
+    properties: options.properties ?? [],
     calls: [],
     offline: options.offline ?? false,
   };
   const limit = options.limit ?? 50;
+
+  /** The properties routes, with the same checks the server makes that the client relies on. */
+  function handleProperties(method: string, path: string, body: unknown): Response {
+    if (!state.user) return failure(401, 'UNAUTHORIZED', 'Sign in to continue.');
+    const id = path.split('/')[3];
+    const index = state.properties.findIndex((property) => property.id === id);
+    const draft = body as PropertyDraft;
+    const now = '2026-12-20T12:00:00.000Z';
+    if (method === 'GET' && !id) return reply(200, { properties: state.properties });
+    if (method === 'POST' || method === 'PATCH') {
+      const details = [
+        ...(draft.name.trim() ? [] : [{ path: 'name', message: 'Give it a name.' }]),
+        ...(draft.value >= 1 ? [] : [{ path: 'value', message: 'Value must be at least R1.' }]),
+      ];
+      if (details.length) {
+        return failure(400, 'VALIDATION_FAILED', 'The request is not valid.', details);
+      }
+    }
+    if (method === 'POST' && !id) {
+      if (state.properties.length >= limit) {
+        return failure(
+          409,
+          'LIMIT_REACHED',
+          `You can keep up to ${String(limit)} properties. Delete one to add another.`,
+        );
+      }
+      const property: SavedProperty = {
+        id: `property-${String(nextId++)}`,
+        ...draft,
+        name: draft.name.trim(),
+        createdAt: now,
+        updatedAt: now,
+      };
+      state.properties.push(property);
+      return reply(201, { property });
+    }
+    const found = state.properties[index];
+    if (!found) return failure(404, 'NOT_FOUND', 'No such property.');
+    if (method === 'GET') return reply(200, { property: found });
+    if (method === 'PATCH') {
+      const changed: SavedProperty = {
+        ...found,
+        ...draft,
+        name: draft.name.trim(),
+        updatedAt: now,
+      };
+      state.properties[index] = changed;
+      return reply(200, { property: changed });
+    }
+    state.properties.splice(index, 1);
+    return reply(204);
+  }
 
   function handle(method: string, path: string, body: unknown): Response {
     if (path === '/api/auth/me') {
@@ -125,6 +182,7 @@ export function installFakeApi(options: FakeApiOptions = {}): FakeApi {
       return reply(200, { user: state.user });
     }
 
+    if (path.startsWith('/api/properties')) return handleProperties(method, path, body);
     if (!path.startsWith('/api/deals')) return failure(404, 'NOT_FOUND', 'No such route.');
     if (!state.user) return failure(401, 'UNAUTHORIZED', 'Sign in to continue.');
     const id = path.split('/')[3];
@@ -204,6 +262,22 @@ export function savedDeal(overrides: Partial<SavedDeal> = {}): SavedDeal {
       otherBuyingCosts: 0,
     },
     assumptions: { ...DEFAULT_ASSUMPTIONS },
+    createdAt: '2026-12-19T09:00:00.000Z',
+    updatedAt: '2026-12-19T09:00:00.000Z',
+    ...overrides,
+  };
+}
+
+/** A recorded property for tests that need one in the list. */
+export function savedProperty(overrides: Partial<SavedProperty> = {}): SavedProperty {
+  return {
+    id: 'property-a',
+    name: '14 Jacaranda Road',
+    value: 2_000_000,
+    bondBalance: 1_200_000,
+    monthlyBondPayment: 11_000,
+    monthlyRent: 16_000,
+    monthlyCosts: 3_500,
     createdAt: '2026-12-19T09:00:00.000Z',
     updatedAt: '2026-12-19T09:00:00.000Z',
     ...overrides,

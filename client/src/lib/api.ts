@@ -1,4 +1,4 @@
-import type { Assumptions, DealInputs } from '@randfolio/core';
+import type { Assumptions, DealInputs, OwnedProperty } from '@randfolio/core';
 
 /** The part of a user the API shares. A guest has no email. */
 export interface PublicUser {
@@ -36,6 +36,22 @@ export interface DealDraft {
   inputs: DealInputs;
   /** The assumptions used. */
   assumptions: Assumptions;
+}
+
+/** What the person sends to record a property they own. */
+export interface PropertyDraft extends OwnedProperty {
+  /** The user's name for the property. */
+  name: string;
+}
+
+/** A property the user owns, as the API returns it. */
+export interface SavedProperty extends PropertyDraft {
+  /** The property's id. */
+  id: string;
+  /** When it was first recorded, as an ISO 8601 string. */
+  createdAt: string;
+  /** When it last changed, as an ISO 8601 string. */
+  updatedAt: string;
 }
 
 /** One problem the API found with a field. */
@@ -181,6 +197,33 @@ export async function updateDeal(id: string, draft: DealDraft): Promise<SavedDea
 /** Deletes a saved deal. */
 export async function deleteDeal(id: string): Promise<void> {
   await request('DELETE', `/deals/${encodeURIComponent(id)}`);
+}
+
+/** Lists the signed-in user's properties, by name. */
+export async function listProperties(): Promise<SavedProperty[]> {
+  const { properties } = await requestJson<{ properties: SavedProperty[] }>('GET', '/properties');
+  return [...properties].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Records a new property. */
+export async function createProperty(draft: PropertyDraft): Promise<SavedProperty> {
+  return (await requestJson<{ property: SavedProperty }>('POST', '/properties', draft)).property;
+}
+
+/** Replaces every figure of a recorded property. */
+export async function updateProperty(id: string, draft: PropertyDraft): Promise<SavedProperty> {
+  return (
+    await requestJson<{ property: SavedProperty }>(
+      'PATCH',
+      `/properties/${encodeURIComponent(id)}`,
+      draft,
+    )
+  ).property;
+}
+
+/** Deletes a recorded property. */
+export async function deleteProperty(id: string): Promise<void> {
+  await request('DELETE', `/properties/${encodeURIComponent(id)}`);
 }
 
 /** Finds one problem's message for a field path, for showing next to that field. */
