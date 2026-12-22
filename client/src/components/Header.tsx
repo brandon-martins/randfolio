@@ -1,4 +1,4 @@
-import { Calculator, FolderOpen, LogIn, LogOut, Menu, UserPlus, X } from 'lucide-react';
+import { Building2, Calculator, FolderOpen, LogIn, LogOut, Menu, UserPlus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../lib/auth';
@@ -99,6 +99,14 @@ export function Header() {
               </NavLink>
               <NavLink to="/deals" current={onDeals} icon={FolderOpen} onClick={close}>
                 My deals
+              </NavLink>
+              <NavLink
+                to="/properties"
+                current={path === '/properties'}
+                icon={Building2}
+                onClick={close}
+              >
+                My properties
               </NavLink>
             </ul>
           </nav>

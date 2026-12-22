@@ -124,7 +124,7 @@ In MongoDB a TTL index on `expiresAt` deletes expired guests and their records. 
 
 ## Client
 
-`App.tsx` holds the calculator's draft above the routes, so a visit to another page and back keeps what was typed. Routes: `/` (calculator), `/sign-in`, `/register`, `/deals`, `/deals/:id`, and a not-found page. `lib/api.ts` is the only code that calls `fetch`; `lib/auth.tsx` holds who is signed in; `lib/theme.tsx` holds light, dark or system. Colours are named tokens in `index.css`, never fixed colours in components.
+`App.tsx` holds the calculator's draft above the routes, so a visit to another page and back keeps what was typed. Routes: `/` (calculator), `/sign-in`, `/register`, `/deals`, `/deals/:id`, `/compare/:a/:b`, `/properties`, and a not-found page. `lib/api.ts` is the only code that calls `fetch`; `lib/auth.tsx` holds who is signed in; `lib/theme.tsx` holds light, dark or system. Colours are named tokens in `index.css`, never fixed colours in components.
 
 ## Why it is shaped this way
 
@@ -137,4 +137,4 @@ In MongoDB a TTL index on `expiresAt` deletes expired guests and their records. 
 
 ## Not built yet
 
-Compare and the rate stress test (PR 9), properties, dashboard and CSV export (PR 10), and the deploy to Vercel (PR 11). The API for properties already exists; no page uses it yet.
+The portfolio dashboard (PR 10b), CSV export (PR 10c) and the deploy to Vercel (PR 11).
