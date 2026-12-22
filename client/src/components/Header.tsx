@@ -1,4 +1,14 @@
-import { Building2, Calculator, FolderOpen, LogIn, LogOut, Menu, UserPlus, X } from 'lucide-react';
+import {
+  Building2,
+  Calculator,
+  FolderOpen,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../lib/auth';
@@ -25,7 +35,7 @@ function NavLink({
         to={to}
         onClick={onClick}
         aria-current={current ? 'page' : undefined}
-        className={`flex items-center gap-2 rounded-full px-4 py-3 ${
+        className={`flex items-center gap-2 rounded-full px-4 py-3 xl:px-3 ${
           current ? 'bg-brand text-white' : 'text-ink hover:bg-surface-hover'
         }`}
       >
@@ -83,17 +93,17 @@ export function Header() {
           onClick={() => {
             setOpenOn(open ? null : path);
           }}
-          className="flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium hover:bg-surface-hover md:hidden"
+          className="flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium hover:bg-surface-hover xl:hidden"
         >
           {open ? <X size={16} /> : <Menu size={16} />}
           Menu
         </button>
         <div
           id="site-menu"
-          className={`${open ? 'flex' : 'hidden'} w-full flex-col pb-2 md:contents`}
+          className={`${open ? 'flex' : 'hidden'} w-full flex-col pb-2 xl:contents`}
         >
           <nav aria-label="Main">
-            <ul className="flex flex-col gap-2 text-sm font-medium md:flex-row md:flex-wrap md:items-center">
+            <ul className="flex flex-col gap-2 text-sm font-medium xl:gap-1 xl:flex-row xl:flex-wrap xl:items-center">
               <NavLink to="/" current={path === '/'} icon={Calculator} onClick={close}>
                 Calculator
               </NavLink>
@@ -108,20 +118,28 @@ export function Header() {
               >
                 My properties
               </NavLink>
+              <NavLink
+                to="/dashboard"
+                current={path === '/dashboard'}
+                icon={LayoutDashboard}
+                onClick={close}
+              >
+                Dashboard
+              </NavLink>
             </ul>
           </nav>
-          <div className="flex flex-col text-sm font-medium md:flex-row md:items-center md:gap-3">
+          <div className="flex flex-col text-sm font-medium xl:flex-row xl:items-center xl:gap-3">
             {loading ? null : (
               <div
                 aria-label="Account"
                 role="group"
-                className="mt-3 flex flex-col gap-2 border-t border-line pt-3 md:mt-0 md:flex-row md:items-center md:border-0 md:pt-0"
+                className="mt-3 flex flex-col gap-2 border-t border-line pt-3 xl:mt-0 xl:flex-row xl:items-center xl:border-0 xl:pt-0"
               >
                 {user ? (
                   <>
                     <span
                       title={user.isGuest ? undefined : (user.email ?? undefined)}
-                      className="truncate px-4 text-ink-soft md:max-w-48 md:px-0"
+                      className="truncate px-4 text-ink-soft xl:max-w-36 xl:px-0"
                     >
                       {user.isGuest ? 'Guest session' : user.email}
                     </span>
@@ -129,7 +147,7 @@ export function Header() {
                       <Link
                         to="/register"
                         onClick={close}
-                        className="rounded-full border border-line px-4 py-3 text-center text-brand-link md:border-0 md:px-3 md:underline"
+                        className="rounded-full border border-line px-4 py-3 text-center text-brand-link xl:border-0 xl:px-3 xl:underline"
                       >
                         Register to keep your data
                       </Link>
@@ -147,7 +165,7 @@ export function Header() {
                     </button>
                   </>
                 ) : (
-                  <div className="grid grid-cols-2 gap-2 md:flex">
+                  <div className="grid grid-cols-2 gap-2 xl:flex">
                     <Link
                       to="/sign-in"
                       onClick={close}
@@ -170,8 +188,8 @@ export function Header() {
                 )}
               </div>
             )}
-            <div className="mt-3 flex items-center justify-between border-t border-line pt-3 pl-4 md:mt-0 md:border-t-0 md:border-l md:pt-0 md:pl-3">
-              <span className="md:hidden">Theme</span>
+            <div className="mt-3 flex items-center justify-between border-t border-line pt-3 pl-4 xl:mt-0 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-3">
+              <span className="xl:hidden">Theme</span>
               <ThemeSwitch />
             </div>
           </div>

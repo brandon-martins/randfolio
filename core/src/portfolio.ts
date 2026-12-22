@@ -42,3 +42,50 @@ export function analyseProperty(property: OwnedProperty): PropertyFigures {
     grossYieldPercent: percent((property.monthlyRent * 12) / property.value),
   };
 }
+
+/** What the properties add up to. */
+export interface PortfolioFigures {
+  /** How many properties there are. */
+  count: number;
+  /** Everything the properties are worth. */
+  totalValue: number;
+  /** Everything owed on bonds. */
+  totalDebt: number;
+  /** Total value minus total debt. */
+  totalEquity: number;
+  /** All the rent coming in each month. */
+  monthlyIncome: number;
+  /** All rates, levies and upkeep each month. */
+  monthlyCosts: number;
+  /** All bond payments each month. */
+  monthlyBondPayments: number;
+  /** Income minus costs minus bond payments; negative when the owner pays in. */
+  netMonthlyCashFlow: number;
+  /** Total debt as a percentage of total value, to two decimals; 0 with no properties. */
+  loanToValuePercent: number;
+  /** Each property's share of the total value, to two decimals, in the order given. */
+  valueSharesPercent: number[];
+}
+
+/** Adds up a list of owned properties. An empty list adds up to zeros. */
+export function analysePortfolio(properties: readonly OwnedProperty[]): PortfolioFigures {
+  const sum = (pick: (property: OwnedProperty) => number): number =>
+    properties.reduce((total, property) => total + pick(property), 0);
+  const totalValue = sum((p) => p.value);
+  const totalDebt = sum((p) => p.bondBalance);
+  const monthlyIncome = sum((p) => p.monthlyRent);
+  const monthlyCosts = sum((p) => p.monthlyCosts);
+  const monthlyBondPayments = sum((p) => p.monthlyBondPayment);
+  return {
+    count: properties.length,
+    totalValue,
+    totalDebt,
+    totalEquity: totalValue - totalDebt,
+    monthlyIncome,
+    monthlyCosts,
+    monthlyBondPayments,
+    netMonthlyCashFlow: monthlyIncome - monthlyCosts - monthlyBondPayments,
+    loanToValuePercent: totalValue > 0 ? percent(totalDebt / totalValue) : 0,
+    valueSharesPercent: properties.map((p) => (totalValue > 0 ? percent(p.value / totalValue) : 0)),
+  };
+}

@@ -10,7 +10,6 @@ import {
   TrendingDown,
   TrendingUp,
   Wallet,
-  type LucideIcon,
 } from 'lucide-react';
 import type { DealInputs, DealResult } from '@randfolio/core';
 import { PROJECTION_YEARS } from '@randfolio/core';
@@ -18,6 +17,7 @@ import { Card } from './Card';
 import { InfoNote } from './InfoNote';
 import { SectionTitle } from './SectionTitle';
 import { SUMMARY_CLASSES, SummaryLabel } from './SummaryLabel';
+import { Tile } from './Tile';
 import { formatMonths, formatPercent, formatRand } from '../lib/format';
 
 /** The properties of the results summary. */
@@ -26,21 +26,6 @@ export interface ResultsProps {
   inputs: DealInputs;
   /** What the analysis produced. */
   result: DealResult;
-}
-
-/** One headline figure with its label and a short explanation. */
-function Tile(props: { icon: LucideIcon; label: string; value: string; note?: string }) {
-  const Icon = props.icon;
-  return (
-    <div className="rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-line sm:p-5">
-      <dt className="flex items-center gap-2 text-sm text-ink-soft">
-        <Icon size={16} />
-        {props.label}
-      </dt>
-      <dd className="mt-1 text-3xl font-bold text-ink">{props.value}</dd>
-      {props.note ? <p className="mt-1 text-xs text-ink-soft">{props.note}</p> : null}
-    </div>
-  );
 }
 
 /** Says in words what the monthly cash flow means, so the meaning never rests on a colour. */
