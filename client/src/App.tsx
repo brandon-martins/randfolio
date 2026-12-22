@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AccountPage } from './components/AccountPage';
 import { CalculatorPage, type Draft } from './components/CalculatorPage';
+import { ComparePage } from './components/ComparePage';
 import { DealRoute } from './components/DealRoute';
 import { DealsPage } from './components/DealsPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -34,6 +35,16 @@ function OpenedDeal() {
   return (
     <ErrorBoundary area="deal">
       <DealRoute id={id ?? ''} />
+    </ErrorBoundary>
+  );
+}
+
+/** Compares the two saved deals named in the address. */
+function ComparedDeals() {
+  const { a, b } = useParams();
+  return (
+    <ErrorBoundary area="comparison">
+      <ComparePage a={a ?? ''} b={b ?? ''} />
     </ErrorBoundary>
   );
 }
@@ -89,6 +100,7 @@ export function App() {
                 <Route path="/register" element={<AccountPage mode="register" />} />
                 <Route path="/deals" element={<DealsPage />} />
                 <Route path="/deals/:id" element={<OpenedDeal />} />
+                <Route path="/compare/:a/:b" element={<ComparedDeals />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </main>

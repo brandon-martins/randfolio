@@ -1,11 +1,12 @@
 import { TrendingUp } from 'lucide-react';
-import { lazy, Suspense, useId, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { PROJECTION_YEARS, type YearRow } from '@randfolio/core';
 import { formatRand } from '../lib/format';
 import { Card } from './Card';
 import { CHART_VIEWS, type ChartViewKey } from './chartViews';
 import { ErrorBoundary } from './ErrorBoundary';
 import { SectionTitle } from './SectionTitle';
+import { SegmentedControl } from './SegmentedControl';
 import { ChartSkeleton } from './Skeleton';
 
 // The chart library is the heaviest part of the page, so it loads only when the chart is shown.
@@ -30,7 +31,6 @@ function caption(view: ChartViewKey, last: YearRow | undefined): string {
 /** The chart, a switch between its three views, and a table with every year's figures. */
 export function Projection({ rows }: ProjectionProps) {
   const [view, setView] = useState<ChartViewKey>('valueBondEquity');
-  const name = useId();
   const current = CHART_VIEWS.find((item) => item.key === view);
   const last = rows[rows.length - 1];
 
@@ -40,28 +40,9 @@ export function Projection({ rows }: ProjectionProps) {
         <SectionTitle id="projection-heading" icon={TrendingUp}>
           {`${PROJECTION_YEARS}-year projection`}
         </SectionTitle>
-        <fieldset className="mt-3">
-          <legend className="sr-only">Show</legend>
-          <div className="inline-flex max-w-full flex-wrap gap-1 rounded-xl bg-chip p-1">
-            {CHART_VIEWS.map((item) => (
-              <label
-                key={item.key}
-                className="flex min-h-11 cursor-pointer items-center rounded-lg px-4 text-sm font-medium text-ink-soft has-checked:bg-surface has-checked:text-brand-link has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-focus"
-              >
-                <input
-                  type="radio"
-                  name={name}
-                  className="sr-only"
-                  checked={view === item.key}
-                  onChange={() => {
-                    setView(item.key);
-                  }}
-                />
-                {item.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <div className="mt-3">
+          <SegmentedControl legend="Show" options={CHART_VIEWS} value={view} onChange={setView} />
+        </div>
 
         <figure
           className="mt-2"
