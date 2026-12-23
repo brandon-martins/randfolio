@@ -137,4 +137,4 @@ In MongoDB a TTL index on `expiresAt` deletes expired guests and their records. 
 
 ## Not built yet
 
-CSV export (PR 10c) and the deploy to Vercel (PR 11).
+The deploy to Vercel (PR 11).

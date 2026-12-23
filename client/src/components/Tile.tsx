@@ -21,7 +21,7 @@ export function Tile(props: TileProps) {
         <Icon size={16} />
         {props.label}
       </dt>
-      <dd className="mt-1 text-3xl font-bold text-ink">{props.value}</dd>
+      <dd className="mt-1 text-2xl sm:text-3xl font-bold text-ink">{props.value}</dd>
       {props.note ? <p className="mt-1 text-xs text-ink-soft">{props.note}</p> : null}
     </div>
   );

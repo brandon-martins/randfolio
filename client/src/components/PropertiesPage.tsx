@@ -4,10 +4,13 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { deleteProperty, listProperties, type SavedProperty } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { downloadFile, exportFilename, propertiesCsv, propertiesXlsx } from '../lib/csv';
+import { XLSX_TYPE } from '../lib/xlsx';
 import { formatMoment, formatPercent, formatRand } from '../lib/format';
 import { Button } from './Button';
 import { Card } from './Card';
 import { ErrorNote } from './ErrorNote';
+import { ExportButtons } from './ExportButtons';
 import { InfoNote } from './InfoNote';
 import { PropertyForm } from './PropertyForm';
 import { SectionTitle } from './SectionTitle';
@@ -237,7 +240,27 @@ export function PropertiesPage() {
       <>
         {form}
         <Card>
-          <SectionTitle icon={Building2}>Your properties</SectionTitle>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <SectionTitle icon={Building2}>Your properties</SectionTitle>
+            {properties.length > 0 ? (
+              <ExportButtons
+                onExportCsv={() => {
+                  downloadFile(
+                    exportFilename('properties', 'csv'),
+                    propertiesCsv(properties),
+                    'text/csv;charset=utf-8',
+                  );
+                }}
+                onExportExcel={() => {
+                  downloadFile(
+                    exportFilename('properties', 'xlsx'),
+                    propertiesXlsx(properties),
+                    XLSX_TYPE,
+                  );
+                }}
+              />
+            ) : null}
+          </div>
           {saved ? (
             <p role="status" className="mt-2 text-sm font-medium">
               {saved}
