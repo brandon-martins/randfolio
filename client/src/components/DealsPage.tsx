@@ -3,11 +3,14 @@ import { FolderOpen, Scale, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { deleteDeal, listDeals, type SavedDeal } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { downloadFile, exportFilename, dealsCsv, dealsXlsx } from '../lib/csv';
+import { XLSX_TYPE } from '../lib/xlsx';
 import { formatDate, formatMoment, formatRand } from '../lib/format';
 import { Link, useNavigate } from 'react-router';
 import { Button } from './Button';
 import { Card } from './Card';
 import { ErrorNote } from './ErrorNote';
+import { ExportButtons } from './ExportButtons';
 import { InfoNote } from './InfoNote';
 import { SectionTitle } from './SectionTitle';
 
@@ -209,7 +212,21 @@ export function DealsPage() {
   } else {
     body = (
       <Card>
-        <SectionTitle icon={FolderOpen}>Saved deals</SectionTitle>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SectionTitle icon={FolderOpen}>Saved deals</SectionTitle>
+          <ExportButtons
+            onExportCsv={() => {
+              downloadFile(
+                exportFilename('deals', 'csv'),
+                dealsCsv(deals),
+                'text/csv;charset=utf-8',
+              );
+            }}
+            onExportExcel={() => {
+              downloadFile(exportFilename('deals', 'xlsx'), dealsXlsx(deals), XLSX_TYPE);
+            }}
+          />
+        </div>
         {deleteError ? <ErrorNote>{deleteError}</ErrorNote> : null}
         {deals.length >= 2 ? (
           <div className="mt-2 flex flex-wrap items-center gap-3">

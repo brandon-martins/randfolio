@@ -232,12 +232,12 @@ A high-level view of the features planned for v1.0 of the app (**RandFolio**, re
 **User flow**
 
 1. The user opens **My deals** or **My properties**.
-2. The user chooses **Export CSV**.
+2. The user chooses **Export Excel** or **Export CSV**.
 3. A file downloads that opens in a spreadsheet program.
 
 **UI overview**
 
-- An **Export CSV** button on each list.
+- **Export Excel** and **Export CSV** buttons on each list.
 - Column headings in plain English with units.
 
 ---
