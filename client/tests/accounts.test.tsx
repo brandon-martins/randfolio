@@ -205,6 +205,7 @@ describe('saving a deal', () => {
     open();
     await screen.findByLabelText('Deal name');
     await type('Deal name', 'One too many');
+    await type('Purchase price', '1 400 000');
     await userEvent.click(await screen.findByRole('button', { name: 'Save deal' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('You can keep up to 1 deals.');
   });
@@ -295,6 +296,7 @@ describe('My deals', () => {
     expect(api.deals[0]?.inputs.monthlyRent).toBe(15_000);
 
     await type('Deal name', 'Oak Street, higher rent');
+    await type('Monthly rent', '16 000');
     await userEvent.click(screen.getByRole('button', { name: 'Save as new deal' }));
     await screen.findByText(/Saved as "Oak Street, higher rent"/);
     expect(api.deals.map((deal) => deal.name)).toEqual([

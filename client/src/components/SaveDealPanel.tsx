@@ -1,8 +1,16 @@
-import { Save } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { AlertTriangle, Save } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { Assumptions, DealInputs } from '@randfolio/core';
-import { ApiError, createDeal, problemFor, updateDeal, type SavedDeal } from '../lib/api';
+import {
+  ApiError,
+  createDeal,
+  listDeals,
+  problemFor,
+  updateDeal,
+  type SavedDeal,
+} from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { sameFigures } from '../lib/sameDeal';
 import { Link } from 'react-router';
 import { Button } from './Button';
 import { Card } from './Card';
@@ -28,6 +36,25 @@ export function SaveDealPanel({ current, saved, onSaved }: SaveDealPanelProps) {
   const [error, setError] = useState<unknown>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  // The person's saved deals, to spot a repeat. The key says which request the list answers, so
+  // a list for an earlier person or an earlier save is never used (and nothing is blocked while
+  // it loads or if it cannot be loaded).
+  const [known, setKnown] = useState<{ key: string; deals: SavedDeal[] } | null>(null);
+  const knownKey = user ? `${user.id}:${saved?.id ?? 'new'}:${saved?.updatedAt ?? ''}` : null;
+  const deals = known && known.key === knownKey ? known.deals : [];
+
+  useEffect(() => {
+    if (!knownKey) return;
+    let current = true;
+    listDeals()
+      .then((list) => {
+        if (current) setKnown({ key: knownKey, deals: list });
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [knownKey]);
 
   /** Sends the deal to the API, as a new deal or as a change to the one being edited. */
   async function save(asNew: boolean) {
@@ -51,6 +78,13 @@ export function SaveDealPanel({ current, saved, onSaved }: SaveDealPanelProps) {
     event.preventDefault();
     void save(false);
   };
+
+  // A deal with the same figures under another name, and whether nothing differs from the saved.
+  const repeat = current
+    ? deals.find((deal) => deal.id !== saved?.id && sameFigures(deal, current))
+    : undefined;
+  const sameAsSaved = Boolean(saved && current && sameFigures(saved, current));
+  const unchanged = sameAsSaved && name.trim() === saved?.name;
 
   if (loading) return null;
 
@@ -96,12 +130,30 @@ export function SaveDealPanel({ current, saved, onSaved }: SaveDealPanelProps) {
           <p className="text-sm text-ink-soft">Fix the highlighted fields before saving.</p>
         )}
         {formError ? <ErrorNote>{formError}</ErrorNote> : null}
+        {repeat ? (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-xl border border-warn-line bg-warn-soft p-2 text-sm"
+          >
+            <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+            <p>
+              The same deal already exists: &ldquo;{repeat.name}&rdquo; has exactly these figures.
+              Change a figure to keep this one as a different deal.
+            </p>
+          </div>
+        ) : unchanged && !message ? (
+          <p className="text-sm text-ink-soft">No changes to save.</p>
+        ) : null}
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={busy || !current}>
+          <Button type="submit" disabled={busy || !current || Boolean(repeat) || unchanged}>
             {saved ? 'Save changes' : 'Save deal'}
           </Button>
           {saved ? (
-            <Button variant="secondary" disabled={busy || !current} onClick={() => void save(true)}>
+            <Button
+              variant="secondary"
+              disabled={busy || !current || Boolean(repeat) || sameAsSaved}
+              onClick={() => void save(true)}
+            >
               Save as new deal
             </Button>
           ) : null}
