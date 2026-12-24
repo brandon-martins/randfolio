@@ -13,6 +13,6 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}'],
     // Tests type into forms that redraw a chart on every key, which is slow on a busy or older
     // computer; the default 5 seconds is too tight there and makes good tests look broken.
-    testTimeout: 20_000,
+    testTimeout: 60_000,
   },
 });

@@ -108,6 +108,7 @@ export function PropertyForm({ property, onSaved, onCancel }: PropertyFormProps)
               value={form[field]}
               onChange={set(field)}
               prefix="R"
+              grouped
               hint={HINTS[field]}
               error={problem(field)}
             />

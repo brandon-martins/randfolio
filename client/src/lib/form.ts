@@ -7,7 +7,7 @@ import {
   type Assumptions,
   type DealInputs,
 } from '@randfolio/core';
-import { parsePercent, parseRands, parseWhole } from './parse';
+import { groupDigits, parsePercent, parseRands, parseWhole } from './parse';
 
 /** The deal fields, in the order the form shows them. */
 export const DEAL_FIELDS = [
@@ -79,11 +79,6 @@ export function assumptionsToText(assumptions: Readonly<Assumptions>): Assumptio
 
 /** The default assumptions as text. */
 export const DEFAULT_ASSUMPTION_TEXT: AssumptionText = assumptionsToText(DEFAULT_ASSUMPTIONS);
-
-/** Groups digits in threes with plain spaces, the way people type rands. */
-function groupDigits(amount: number): string {
-  return String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-}
 
 /** Turns saved deal inputs back into the text the form shows. */
 export function dealToText(inputs: Readonly<DealInputs>): DealText {
