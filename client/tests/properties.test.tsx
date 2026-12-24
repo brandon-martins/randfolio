@@ -213,7 +213,7 @@ describe('changing and deleting a property', () => {
     const api = installFakeApi({ user: MEMBER, properties: [savedProperty()] });
     open();
     await userEvent.click(await screen.findByRole('button', { name: 'Edit 14 Jacaranda Road' }));
-    expect(screen.getByLabelText('Monthly rent')).toHaveValue('16000');
+    expect(screen.getByLabelText('Monthly rent')).toHaveValue('16 000');
     await fill('Monthly rent', '18000');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await screen.findByText('Saved "14 Jacaranda Road".');

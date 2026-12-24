@@ -28,10 +28,22 @@ import { StressTest } from './StressTest';
 /** What each deal field is called, and its unit. */
 const FIELD_LABELS: Record<
   DealField,
-  { label: string; prefix?: string; suffix?: string; hint?: string; decimal?: boolean }
+  {
+    label: string;
+    prefix?: string;
+    suffix?: string;
+    hint?: string;
+    decimal?: boolean;
+    grouped?: boolean;
+  }
 > = {
-  purchasePrice: { label: 'Purchase price', prefix: 'R' },
-  deposit: { label: 'Deposit', prefix: 'R', hint: 'The cash you pay towards the price.' },
+  purchasePrice: { label: 'Purchase price', prefix: 'R', grouped: true },
+  deposit: {
+    label: 'Deposit',
+    prefix: 'R',
+    grouped: true,
+    hint: 'The cash you pay towards the price.',
+  },
   interestRate: {
     label: 'Bond interest rate',
     suffix: '% a year',
@@ -39,15 +51,17 @@ const FIELD_LABELS: Record<
     decimal: true,
   },
   termYears: { label: 'Bond term', suffix: 'years' },
-  monthlyRent: { label: 'Monthly rent', prefix: 'R' },
+  monthlyRent: { label: 'Monthly rent', prefix: 'R', grouped: true },
   monthlyCosts: {
     label: 'Monthly costs',
     prefix: 'R',
+    grouped: true,
     hint: 'Rates, levies, insurance and maintenance. Leave out the bond.',
   },
   otherBuyingCosts: {
     label: 'Other buying costs',
     prefix: 'R',
+    grouped: true,
     hint: 'Optional: extras quoted by your attorney.',
   },
 };

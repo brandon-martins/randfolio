@@ -1,5 +1,5 @@
 import type { PropertyDraft, SavedProperty } from './api';
-import { parseRands } from './parse';
+import { groupDigits, parseRands } from './parse';
 
 /** What the property form holds while it is being filled in: every field as typed. */
 export interface PropertyForm {
@@ -52,11 +52,11 @@ export const AMOUNT_LABELS: Record<AmountField, string> = {
 export function formFrom(property: SavedProperty): PropertyForm {
   return {
     name: property.name,
-    value: String(property.value),
-    bondBalance: String(property.bondBalance),
-    monthlyBondPayment: String(property.monthlyBondPayment),
-    monthlyRent: String(property.monthlyRent),
-    monthlyCosts: String(property.monthlyCosts),
+    value: groupDigits(property.value),
+    bondBalance: groupDigits(property.bondBalance),
+    monthlyBondPayment: groupDigits(property.monthlyBondPayment),
+    monthlyRent: groupDigits(property.monthlyRent),
+    monthlyCosts: groupDigits(property.monthlyCosts),
   };
 }
 

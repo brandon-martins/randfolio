@@ -1,5 +1,6 @@
 import { CircleAlert } from 'lucide-react';
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
+import { regroupRands } from '../lib/parse';
 
 /** The properties of one labelled text field. */
 export interface NumberFieldProps {
@@ -19,12 +20,26 @@ export interface NumberFieldProps {
   suffix?: string | undefined;
   /** Whether the phone keypad should offer a decimal point. */
   decimal?: boolean | undefined;
+  /** Whether the text is whole rands, grouped in threes as it is typed (1 500 000). */
+  grouped?: boolean | undefined;
 }
 
 /** A labelled number field with a unit, a hint and an error message tied to it. */
 export function NumberField(props: NumberFieldProps) {
   const { label, value, onChange, error, hint, prefix, suffix, decimal = false } = props;
+  const grouped = props.grouped ?? false;
   const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const caret = useRef<number | null>(null);
+
+  // Regrouping replaces the text, which would send the caret to the end; put it back.
+  useLayoutEffect(() => {
+    if (caret.current !== null && input.current) {
+      input.current.setSelectionRange(caret.current, caret.current);
+    }
+    caret.current = null;
+  }, [value]);
+
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ');
@@ -44,12 +59,20 @@ export function NumberField(props: NumberFieldProps) {
         {prefix ? <span className="whitespace-nowrap pl-3 text-ink-soft">{prefix}</span> : null}
         <input
           id={id}
+          ref={input}
           type="text"
           inputMode={decimal ? 'decimal' : 'numeric'}
           autoComplete="off"
           value={value}
           onChange={(event) => {
-            onChange(event.target.value);
+            const raw = event.target.value;
+            if (!grouped) {
+              onChange(raw);
+              return;
+            }
+            const edit = regroupRands(raw, event.target.selectionStart ?? raw.length, value);
+            caret.current = edit.caret;
+            onChange(edit.text);
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
