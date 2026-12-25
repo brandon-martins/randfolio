@@ -72,10 +72,5 @@ export function DealRoute({ id }: { id: string }) {
       </p>
     );
   }
-  return (
-    <>
-      <h1 className="mb-4 text-4xl font-semibold">{deal.name}</h1>
-      <CalculatorPage key={deal.id} savedDeal={deal} />
-    </>
-  );
+  return <CalculatorPage key={deal.id} savedDeal={deal} />;
 }

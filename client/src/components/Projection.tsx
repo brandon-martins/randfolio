@@ -64,10 +64,10 @@ export function Projection({ rows }: ProjectionProps) {
         </p>
 
         <div
-          className="mt-3 overflow-x-auto rounded-md border border-line-strong bg-surface"
+          className="mt-3 overflow-x-auto rounded-md border border-line-strong bg-surface print:overflow-visible"
           tabIndex={0}
         >
-          <table className="w-full min-w-[40rem] text-sm">
+          <table className="w-full min-w-[40rem] text-sm print:min-w-0 print:text-xs print:**:p-1">
             <caption className="p-2 text-left font-medium">Year-by-year figures in rands</caption>
             <thead>
               <tr className="border-b border-line-strong text-right">

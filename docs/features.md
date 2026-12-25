@@ -316,4 +316,4 @@ A high-level view of the features planned for v1.0 of the app (**RandFolio**, re
 
 ## Not in v1.0
 
-The full list is in [`spec.md`](../spec.md#not-in-v1). In short: social login, email, an admin area, capital-sourcing guidance, billing, property listings and search, tax modelling, PDF reports, CSV import, sharing, and a mobile app.
+The full list is in [`spec.md`](../spec.md#not-in-v1). In short: social login, email, an admin area, capital-sourcing guidance, billing, property listings and search, tax modelling, PDF files built by the app (printing a page to PDF is in), CSV import, sharing, and a mobile app.

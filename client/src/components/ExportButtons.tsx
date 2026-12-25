@@ -12,7 +12,7 @@ export interface ExportButtonsProps {
 /** Two secondary buttons that save a list as an Excel workbook or as a CSV file. */
 export function ExportButtons({ onExportCsv, onExportExcel }: ExportButtonsProps) {
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap gap-3 print:hidden">
       <Button variant="secondary" onClick={onExportExcel}>
         <FileSpreadsheet size={16} />
         Export Excel

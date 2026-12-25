@@ -90,7 +90,7 @@ export function SaveDealPanel({ current, saved, onSaved }: SaveDealPanelProps) {
 
   if (!user) {
     return (
-      <Card>
+      <Card className="print:hidden">
         <SectionTitle icon={Save}>Save this deal</SectionTitle>
         <p className="mt-2 text-sm text-ink-soft">
           Sign in, or continue as a guest, to keep this deal and come back to it later.
@@ -115,7 +115,7 @@ export function SaveDealPanel({ current, saved, onSaved }: SaveDealPanelProps) {
         : undefined;
 
   return (
-    <Card>
+    <Card className="print:hidden">
       <form aria-label="Save deal" onSubmit={submit} noValidate className="space-y-3">
         <SectionTitle icon={Save}>{saved ? 'Saved deal' : 'Save this deal'}</SectionTitle>
         <TextField

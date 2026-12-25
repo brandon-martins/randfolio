@@ -22,12 +22,9 @@ function CalculatorRoute({
   onDraftChange: (draft: Draft) => void;
 }) {
   return (
-    <>
-      <h1 className="mb-4 text-4xl font-semibold">Does this property deal work?</h1>
-      <ErrorBoundary area="calculator">
-        <CalculatorPage {...(draft ? { initial: draft } : {})} onDraftChange={onDraftChange} />
-      </ErrorBoundary>
-    </>
+    <ErrorBoundary area="calculator">
+      <CalculatorPage {...(draft ? { initial: draft } : {})} onDraftChange={onDraftChange} />
+    </ErrorBoundary>
   );
 }
 
@@ -86,7 +83,7 @@ export function App() {
           <div className="min-h-screen bg-canvas text-ink">
             <a
               href="#main"
-              className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-surface focus:p-2"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-surface focus:p-2 print:hidden"
             >
               Skip to the content
             </a>

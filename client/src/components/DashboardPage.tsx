@@ -17,6 +17,8 @@ import { useAuth } from '../lib/auth';
 import { formatMoment, formatPercent, formatRand } from '../lib/format';
 import { Button } from './Button';
 import { Card } from './Card';
+import { PageHeader } from './PageHeader';
+import { PrintButton, PrintHeading } from './PrintReport';
 import { ErrorNote } from './ErrorNote';
 import { InfoNote } from './InfoNote';
 import { SectionTitle } from './SectionTitle';
@@ -301,7 +303,12 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-4xl font-semibold">Dashboard</h1>
+      <PrintHeading title="Portfolio report" />
+      <PageHeader title="Dashboard">
+        {properties && properties.length > 0 ? (
+          <PrintButton documentTitle="RandFolio portfolio report" />
+        ) : null}
+      </PageHeader>
       {user?.isGuest ? (
         <InfoNote variant="box">
           You are a guest, so this portfolio is deleted

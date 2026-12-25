@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CHART_PALETTES } from '../src/components/chartColors';
 
 const css = readFileSync(join(import.meta.dirname, '../src/index.css'), 'utf8');
 
@@ -85,23 +84,39 @@ describe.each(['light', 'dark'] as const)('colour tokens in %s mode', (mode) => 
     expect(contrast(tokens['brand-dark']!, '#ffffff')).toBeGreaterThanOrEqual(4.5);
     expect(contrast('#991b1b', '#ffffff')).toBeGreaterThanOrEqual(4.5);
   });
-
-  it('keeps the chart palette in chartColors.ts the same as the tokens in index.css', () => {
-    const chart = CHART_PALETTES[mode];
-    expect(chart.value).toBe(tokens.value);
-    expect(chart.bond).toBe(tokens.bond);
-    expect(chart.equity).toBe(tokens.equity);
-    expect(chart.grid).toBe(tokens.line);
-    expect(chart.text).toBe(tokens['ink-soft']);
-    expect(chart.zero).toBe(tokens['line-heavy']);
-    expect(chart.surface).toBe(tokens.surface);
-    expect(chart.border).toBe(tokens['line-strong']);
-    expect(chart.ink).toBe(tokens.ink);
-  });
 });
 
 describe('the two themes', () => {
   it('define exactly the same set of tokens, so nothing is left light in dark mode', () => {
     expect(Object.keys(THEMES.dark).sort()).toEqual(Object.keys(THEMES.light).sort());
+  });
+});
+
+describe('printing from dark mode', () => {
+  it('uses exactly the light tokens, so paper is the same whatever the theme', () => {
+    expect(block('  html.dark')).toEqual(THEMES.light);
+  });
+
+  it('is done in CSS, so the page on screen never changes while the print dialog is open', () => {
+    const theme = readFileSync(join(import.meta.dirname, '../src/lib/theme.tsx'), 'utf8');
+    expect(theme).not.toContain('beforeprint');
+  });
+
+  it('has the chart read the tokens, so it follows the theme on screen and on paper', () => {
+    const chart = readFileSync(
+      join(import.meta.dirname, '../src/components/ProjectionChart.tsx'),
+      'utf8',
+    );
+    expect(chart).not.toMatch(/#[0-9a-fA-F]{6}/);
+    expect(chart).toContain('var(--value)');
+  });
+
+  it('fits the chart to the paper, which is narrower than the screen', () => {
+    const chart = readFileSync(
+      join(import.meta.dirname, '../src/components/ProjectionChart.tsx'),
+      'utf8',
+    );
+    expect(css).toContain('width: 100cqw !important');
+    expect(chart).toContain('@container');
   });
 });
