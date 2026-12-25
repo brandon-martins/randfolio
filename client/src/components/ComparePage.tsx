@@ -78,7 +78,7 @@ function Comparison({ a, b }: ComparisonProps) {
                 </th>
                 {[a, b].map((deal) => (
                   <th key={deal.id} scope="col" className="py-2 pr-3 align-bottom font-semibold">
-                    <span className="block break-words">{deal.name}</span>
+                    <span className="block wrap-break-word">{deal.name}</span>
                     <Link
                       to={`/deals/${deal.id}`}
                       aria-label={`Open ${deal.name}`}

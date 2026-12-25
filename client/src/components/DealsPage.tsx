@@ -48,7 +48,7 @@ function DealRow({
           />
         ) : null}
         <div className="min-w-0 flex-1">
-          <p className="break-words text-lg font-semibold">{deal.name}</p>
+          <p className="wrap-break-word text-lg font-semibold">{deal.name}</p>
           <p className="text-sm text-ink-soft">
             Price {formatRand(deal.inputs.purchasePrice)}
             {' · '}
