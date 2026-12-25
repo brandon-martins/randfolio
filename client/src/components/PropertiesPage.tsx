@@ -38,7 +38,7 @@ function PropertyRow({
   return (
     <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 flex-1">
-        <p className="break-words text-lg font-semibold">{property.name}</p>
+        <p className="wrap-break-word text-lg font-semibold">{property.name}</p>
         <dl className="mt-1 grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
           <div>
             <dt className="text-ink-soft">Value</dt>
