@@ -39,8 +39,8 @@ export function StressTest({ inputs, assumptions }: StressTestProps) {
           The same deal at your rate and at 1, 2 and 3 percentage points higher. Each row adds to
           the rate you typed in; the rate rise in the assumptions is not added on top.
         </p>
-        <div className="mt-3 overflow-x-auto" tabIndex={0}>
-          <table className="w-full min-w-[34rem] text-sm">
+        <div className="mt-3 overflow-x-auto print:overflow-visible" tabIndex={0}>
+          <table className="w-full min-w-[34rem] text-sm print:min-w-0">
             <caption className="sr-only">The deal at each bond rate</caption>
             <thead>
               <tr className="text-left text-ink-soft">

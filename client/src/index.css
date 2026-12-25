@@ -40,7 +40,7 @@
   /*
    * One colour per money measure, the same in every chart and table. Each set was checked together
    * for colour-blind separation and is at least 3:1 against its own surface, and the chart also
-   * tells the lines apart by style. The same values live in components/chartColors.ts.
+   * tells the lines apart by style. The chart reads these variables itself.
    */
   --value: #7c3aed;
   --bond: #ea580c;
@@ -129,5 +129,67 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* A printed page: tight margins, a white page, and the colours of bars and chips kept. */
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  html {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .bg-canvas {
+    background-color: #fff;
+  }
+
+  /*
+   * The chart is measured for the screen, which is wider than the paper. Its picture scales, so it
+   * is given the width of its box (an @container in ProjectionChart) and shrinks to fit.
+   */
+  .recharts-wrapper {
+    width: 100cqw !important;
+  }
+
+  /*
+   * Paper is white, so a page printed from dark mode takes the light tokens for the print only.
+   * This is CSS and not a script so that the page on screen, behind the print dialog, never
+   * changes. tests/tokens.test.ts keeps these values the same as `:root`.
+   */
+  html.dark {
+    color-scheme: light;
+    --canvas: #f5f6fb;
+    --surface: #ffffff;
+    --surface-muted: #f8fafc;
+    --surface-hover: #e2e8f0;
+    --chip: #e2e8f0;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --line-heavy: #64748b;
+    --brand: #7c3aed;
+    --brand-dark: #5b21b6;
+    --brand-link: #5b21b6;
+    --brand-soft: #f5f3ff;
+    --brand-line: #ddd6fe;
+    --focus: #7c3aed;
+    --good-soft: #ecfdf5;
+    --good-line: #a7f3d0;
+    --warn-soft: #fffbeb;
+    --warn-line: #b45309;
+    --danger: #991b1b;
+    --danger-strong: #7f1d1d;
+    --danger-soft: #fef2f2;
+    --danger-line: #b91c1c;
+    --bar-rent: #1e293b;
+    --bar-costs: #94a3b8;
+    --value: #7c3aed;
+    --bond: #ea580c;
+    --equity: #0d9488;
   }
 }

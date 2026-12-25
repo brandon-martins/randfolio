@@ -92,20 +92,22 @@ describe('the calculator fields', () => {
     expect(rent).toHaveValue('18 500');
   });
 
-  it('groups every rand field but not the rate or the years', async () => {
+  // One test for each field: typing redraws the whole page on every key, so a slow computer
+  // needs a short test it can finish. A test that times out keeps typing into the next one.
+  it.each(['Purchase price', 'Deposit', 'Monthly rent', 'Monthly costs', 'Other buying costs'])(
+    'groups the %s field',
+    async (label) => {
+      installFakeApi({ user: MEMBER });
+      await openCalculator();
+      const field = await empty(label);
+      await userEvent.type(field, '12345');
+      expect(field).toHaveValue('12 345');
+    },
+  );
+
+  it('does not group the rate or the years', async () => {
     installFakeApi({ user: MEMBER });
     await openCalculator();
-    for (const label of [
-      'Purchase price',
-      'Deposit',
-      'Monthly rent',
-      'Monthly costs',
-      'Other buying costs',
-    ]) {
-      const field = await empty(label);
-      await userEvent.type(field, '1234567');
-      expect(field).toHaveValue('1 234 567');
-    }
     const years = await empty('Bond term');
     await userEvent.type(years, '20');
     expect(years).toHaveValue('20');

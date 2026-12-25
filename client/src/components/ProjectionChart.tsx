@@ -12,8 +12,6 @@ import {
 } from 'recharts';
 import type { YearRow } from '@randfolio/core';
 import { formatRand } from '../lib/format';
-import { useTheme } from '../lib/theme';
-import { CHART_PALETTES } from './chartColors';
 import { CHART_VIEWS, type ChartViewKey } from './chartViews';
 
 /** The properties of the projection chart. */
@@ -57,32 +55,39 @@ function axisRand(value: number): string {
 /** A line chart of one projection column over twenty years, with a marked zero line. */
 export default function ProjectionChart({ rows, view }: ProjectionChartProps) {
   const reduced = usePrefersReducedMotion();
-  const { resolved } = useTheme();
-  const colours = CHART_PALETTES[resolved];
   const label = CHART_VIEWS.find((item) => item.key === view)?.label ?? view;
   return (
-    <div className="h-72 w-full min-w-0 overflow-hidden">
+    <div className="@container h-72 w-full min-w-0 overflow-hidden">
       <ResponsiveContainer
         width="100%"
         height="100%"
         initialDimension={{ width: 320, height: 288 }}
       >
         <LineChart data={[...rows]} margin={{ top: 8, right: 16, bottom: 24, left: 8 }}>
-          <CartesianGrid stroke={colours.grid} vertical={false} />
+          <CartesianGrid stroke="var(--line)" vertical={false} />
           <XAxis
             dataKey="year"
-            tick={{ fill: colours.text, fontSize: 12 }}
-            label={{ value: 'Year', position: 'insideBottom', offset: -12, fill: colours.text }}
+            tick={{ fill: 'var(--ink-soft)', fontSize: 12 }}
+            label={{
+              value: 'Year',
+              position: 'insideBottom',
+              offset: -12,
+              fill: 'var(--ink-soft)',
+            }}
           />
-          <YAxis tick={{ fill: colours.text, fontSize: 12 }} tickFormatter={axisRand} width={64} />
-          <ReferenceLine y={0} stroke={colours.zero} />
+          <YAxis
+            tick={{ fill: 'var(--ink-soft)', fontSize: 12 }}
+            tickFormatter={axisRand}
+            width={64}
+          />
+          <ReferenceLine y={0} stroke="var(--line-heavy)" />
           <Tooltip
             contentStyle={{
-              background: colours.surface,
-              border: `1px solid ${colours.border}`,
-              color: colours.ink,
+              background: 'var(--surface)',
+              border: '1px solid var(--line-strong)',
+              color: 'var(--ink)',
             }}
-            labelStyle={{ color: colours.ink }}
+            labelStyle={{ color: 'var(--ink)' }}
             formatter={(value, name) => [formatRand(Number(value)), String(name)]}
             labelFormatter={(year) => `Year ${String(year)}`}
           />
@@ -95,30 +100,30 @@ export default function ProjectionChart({ rows, view }: ProjectionChartProps) {
                 type="monotone"
                 dataKey="propertyValue"
                 name="Property value"
-                stroke={colours.value}
+                stroke="var(--value)"
                 strokeWidth={2}
-                dot={{ r: 3, fill: colours.value }}
+                dot={{ r: 3, fill: 'var(--value)' }}
                 isAnimationActive={!reduced}
               />
               <Line
                 type="monotone"
                 dataKey="loanBalance"
                 name="Bond balance"
-                stroke={colours.bond}
+                stroke="var(--bond)"
                 strokeWidth={2}
                 strokeDasharray="6 4"
-                dot={{ r: 3, fill: colours.bond }}
+                dot={{ r: 3, fill: 'var(--bond)' }}
                 isAnimationActive={!reduced}
               />
               <Line
                 type="monotone"
                 dataKey="equity"
                 name="Equity"
-                stroke={colours.equity}
+                stroke="var(--equity)"
                 strokeWidth={2}
                 strokeDasharray="1 4"
                 strokeLinecap="round"
-                dot={{ r: 3, fill: colours.equity }}
+                dot={{ r: 3, fill: 'var(--equity)' }}
                 isAnimationActive={!reduced}
               />
             </>
@@ -127,9 +132,9 @@ export default function ProjectionChart({ rows, view }: ProjectionChartProps) {
               type="monotone"
               dataKey={view}
               name={label}
-              stroke={colours.value}
+              stroke="var(--value)"
               strokeWidth={2}
-              dot={{ r: 3, fill: colours.value }}
+              dot={{ r: 3, fill: 'var(--value)' }}
               isAnimationActive={!reduced}
             />
           )}
