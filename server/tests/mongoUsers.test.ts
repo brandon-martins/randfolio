@@ -1,20 +1,12 @@
-import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createMongoStore, toUserRecord, type UserDocument } from '../src/store/mongo.js';
 import type { Store } from '../src/store/types.js';
 import { describeUserRepository } from './support/userRepositoryContract.js';
+import { uniqueDatabaseUri } from './support/testDatabase.js';
 
 // Needs a real MongoDB, so it runs in CI and wherever MONGODB_URI_TEST is set, and skips otherwise.
 const uri = process.env.MONGODB_URI_TEST;
-
-/** Points the address at a database of its own, whatever database the address named. */
-function uniqueDatabaseUri(address: string): string {
-  if (!address) return address;
-  const url = new URL(address);
-  url.pathname = `/randfolio-test-${randomUUID()}`;
-  return url.toString();
-}
 
 describe('toUserRecord', () => {
   const base: UserDocument & { _id: mongoose.Types.ObjectId } = {

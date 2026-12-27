@@ -25,6 +25,8 @@ export interface TestAppOptions {
   now?: () => Date;
   /** Smaller caps on deals and properties. */
   limits?: { deals?: number; properties?: number };
+  /** How many proxies are in front of the app. */
+  trustProxy?: number;
 }
 
 /** Builds the real app on an in-memory store with cheap hashing. */
@@ -35,6 +37,7 @@ export function buildTestApp(options: TestAppOptions = {}): { app: Express; stor
     logger: options.logger ?? silentLogger,
     ...(options.rateLimit ? { rateLimit: options.rateLimit } : {}),
     ...(options.limits ? { limits: options.limits } : {}),
+    ...(options.trustProxy !== undefined ? { trustProxy: options.trustProxy } : {}),
     auth: {
       jwtSecret: TEST_SECRET,
       passwordParams: CHEAP_SCRYPT,

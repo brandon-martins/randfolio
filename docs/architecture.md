@@ -126,6 +126,22 @@ In MongoDB a TTL index on `expiresAt` deletes expired guests and their records. 
 
 `App.tsx` holds the calculator's draft above the routes, so a visit to another page and back keeps what was typed. Routes: `/` (calculator), `/sign-in`, `/register`, `/deals`, `/deals/:id`, `/compare/:a/:b`, `/properties`, `/dashboard`, and a not-found page. `lib/api.ts` is the only code that calls `fetch`; `lib/auth.tsx` holds who is signed in; `lib/theme.tsx` holds light, dark or system. Colours are named tokens in `index.css`, never fixed colours in components.
 
+## Deployment
+
+```mermaid
+flowchart LR
+  B[Browser] --> V[Vercel]
+  V -->|any address that is not a file or /api| S[client/dist: index.html and assets]
+  V -->|/api/...| F[api/index.js]
+  F --> H[server/dist/vercel.js]
+  H --> A[createApp: Express app]
+  A --> M[(MongoDB Atlas)]
+```
+
+One Vercel project serves both halves from one address, so the session cookie is first-party. `vercel.json` builds every workspace (`npm run build`), serves `client/dist`, rewrites `/api/...` to the function and every other non-file address to `index.html`, and adds the security headers, including a content security policy that allows the one inline theme script by its hash.
+
+`server/src/vercel.ts` makes the app and the database connection on a function instance's first request and keeps them while the instance stays warm, so most requests reuse an open connection. A start-up that fails is not kept; the next request tries again. The function tells Express that one proxy sits in front (`trust proxy`), so the rate limits see each visitor's address and not Vercel's. See [`deploy.md`](./deploy.md) for the steps.
+
 ## Why it is shaped this way
 
 | Choice                                 | Reason                                                                                                  | Spec decision    |
@@ -137,4 +153,4 @@ In MongoDB a TTL index on `expiresAt` deletes expired guests and their records. 
 
 ## Not built yet
 
-The deploy to Vercel (PR 11).
+Nothing planned for v1 is missing. Later ideas are in `handoff.md`.
