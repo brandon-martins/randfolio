@@ -22,7 +22,7 @@ export function Tile(props: TileProps) {
         {props.label}
       </dt>
       <dd className="mt-1 text-2xl sm:text-3xl font-bold text-ink">{props.value}</dd>
-      {props.note ? <p className="mt-1 text-xs text-ink-soft">{props.note}</p> : null}
+      {props.note ? <dd className="mt-1 text-xs text-ink-soft">{props.note}</dd> : null}
     </div>
   );
 }

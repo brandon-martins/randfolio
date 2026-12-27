@@ -79,7 +79,7 @@ export function Results({ inputs, result }: ResultsProps) {
           <dd className="mt-1 text-5xl font-bold tracking-tight text-ink">
             {formatRand(result.monthlyCashFlow)}
           </dd>
-          <p className="mt-2 text-ink-soft">{cashFlowNote(result.monthlyCashFlow)}</p>
+          <dd className="mt-2 text-ink-soft">{cashFlowNote(result.monthlyCashFlow)}</dd>
         </div>
         <Tile
           icon={Wallet}

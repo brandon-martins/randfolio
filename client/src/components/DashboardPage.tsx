@@ -190,13 +190,13 @@ export function DashboardPage() {
                 Net monthly cash flow
               </dt>
               <dd className="mt-1 text-5xl font-bold tracking-tight text-ink">{formatRand(net)}</dd>
-              <p className="mt-2 text-ink-soft">
+              <dd className="mt-2 text-ink-soft">
                 {net > 0
                   ? 'The portfolio puts money in your pocket each month.'
                   : net < 0
                     ? 'You pay this much towards the portfolio each month.'
                     : 'The portfolio exactly pays for itself each month.'}
-              </p>
+              </dd>
             </div>
             <Tile
               icon={Building2}

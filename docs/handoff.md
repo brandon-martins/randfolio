@@ -6,7 +6,7 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 
 | Item | State                                                                                                                                                                                                          |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spec | Draft 15, kept in step with the code.                                                                                                                                                                          |
+| Spec | Draft 23, kept in step with the code.                                                                                                                                                                          |
 | Name | RandFolio, cleared 2026-12-14 (CIPC, domain). Subdomain `randfolio.brandonmartins.co.za`. Register `randfolio.co.za` before launch.                                                                            |
 | Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14).                                                                      |
 | Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4), saved deals and properties (PR 5); `client/` calculator and charts (PR 6), sign-in and saved deals (PR 8). |
@@ -34,8 +34,9 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | 10c | Export Excel and CSV on My deals and My properties               | Merged    |
 | 10d | Save panel: no empty saves, warning for a repeated deal          | Merged    |
 | 10e | Rand fields grouped in threes as they are typed                  | Merged    |
-| 10f | Print or save as PDF report                                      | In review |
-| 11  | Vercel deploy, README, Lighthouse, project record                | Planned   |
+| 10f | Print or save as PDF report                                      | Merged    |
+| 10g | Canonical `wrap-break-word` class                                | Merged    |
+| 11  | Vercel deploy, README, Lighthouse, project record                | In review |
 
 ## Before PR 1
 
@@ -101,7 +102,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - **Stores:** `Repository<T>` is the owner-scoped interface. `MemoryRepository` and `MongoRepository` (`store/mongoRepository.ts`, built with `createOwnedModel`) share one contract test (`tests/support/repositoryContract.ts`). `UserRepository` has its own memory and MongoDB pair and contract test. A new record kind needs a type in `store/records.ts`, a field list in `store/mongo.ts`, schemas, and one `createRecordRouter` call.
 - **MongoDB tests** run only when `MONGODB_URI_TEST` is set (CI sets it). Locally: `docker run -d -p 27017:27017 mongo:8`, then in PowerShell `$env:MONGODB_URI_TEST = 'mongodb://localhost:27017'`. Each run uses its own database and drops it afterwards.
 - **Rate limits** are per process: a general one, and tighter ones for guests (20 an hour), registrations and failed sign-ins (10 per 15 minutes).
-- **Deploy (PR 11):** set Express `trust proxy` for Vercel so the limiters see real client addresses, set `NODE_ENV=production` so the cookie is Secure, set `MONGODB_URI` and `JWT_SECRET` in Vercel, and add the `api/` entry that calls `createApp`. Reuse one MongoDB connection across serverless invocations.
+- **Deploy (PR 11):** `vercel.json` (build, rewrites, headers), `api/index.js` (one line) and `server/src/vercel.ts` (the handler: app and MongoDB connection made on the first request and kept while the instance is warm; a failed start is retried; `trust proxy` is 1). `docs/deploy.md` has the Atlas, secret and Vercel steps. `server/tests/deploy.test.ts` keeps `vercel.json` honest, including the hash of the inline theme script in the content security policy: if you edit that script in `client/index.html`, the test fails until the hash in `vercel.json` is updated (it prints the expected one).
 
 ## Client notes (PR 6)
 
@@ -127,7 +128,9 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 
 ## Next action
 
-Build PR 11 (deploy, starting with the MongoDB Atlas and JWT_SECRET walkthrough). Two small items wait for a quiet moment: switch password hashing from scrypt to Argon2id with Node's built-in `crypto.argon2` (no package; old scrypt hashes keep working and are upgraded at the next sign-in; its own PR because it is security code), and the Playwright smoke test in CI (sign in, save, reload, still there).
+Merge PR 11, then follow `docs/deploy.md` to put RandFolio online (Atlas, the two secrets, Vercel), tick the checklist in its part 5 and put the live address in `README.md` and in the portfolio. The deploy itself could not be tried from where PR 11 was built, so the first real deploy is the test of `vercel.json`; its troubleshooting table lists what to send back if something fails.
+
+Then, in any order: the Playwright smoke test in CI (sign in, save, reload, still there), switching password hashing from scrypt to Argon2id with Node's built-in `crypto.argon2` (no package; old scrypt hashes keep working and are upgraded at the next sign-in; its own PR because it is security code), and a speed pass if the live Lighthouse score asks for it (the projection chart's code, about 120 kB gzipped, loads with the page; loading it when the chart nears the screen would cut the blocking time). A PDF download button built by the app is a v2 idea (see decision 61).
 
 ## Keeping this file current
 

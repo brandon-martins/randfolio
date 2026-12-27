@@ -62,6 +62,11 @@ export interface AppOptions {
   logger?: Logger;
   /** Overrides how many deals and properties one user may keep; tests use small numbers. */
   limits?: { deals?: number; properties?: number };
+  /**
+   * How many proxies sit in front of the app, so the rate limits see the real client address and
+   * not the proxy's. Leave it out when nothing is in front (a local run); use 1 on Vercel.
+   */
+  trustProxy?: number;
 }
 
 /** Largest JSON body accepted. A deal is a few hundred bytes, so this is already generous. */
@@ -87,6 +92,7 @@ export function createApp(options: AppOptions): Express {
   const requireUser = createRequireUser(auth);
   const app = express();
 
+  if (options.trustProxy !== undefined) app.set('trust proxy', options.trustProxy);
   app.use(helmet());
   // The limiter runs before the body is read, so a flood is turned away cheaply.
   app.use('/api', createRateLimiter(options.rateLimit ?? DEFAULT_API_RATE_LIMIT));

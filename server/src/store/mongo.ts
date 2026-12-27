@@ -173,6 +173,9 @@ export function openConnection(uri: string): Promise<mongoose.Connection> {
   return mongoose
     .createConnection(uri, {
       serverSelectionTimeoutMS: 5000,
+      // Each serverless instance holds its own pool and a free Atlas cluster allows 500 connections
+      // in all, so keep each pool small. A few connections are plenty for one instance.
+      maxPoolSize: 5,
       // Turns a smuggled query operator in a value into a plain equality match.
       sanitizeFilter: true,
     })
