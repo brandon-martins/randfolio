@@ -41,10 +41,10 @@ The screens change from time to time, so go by the words, not the exact position
    mongodb+srv://randfolio-app:<password>@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
    ```
 
-6. **Finish the string.** Put the password in place of `<password>` (no angle brackets) and add the database name `randfolio` after `.mongodb.net/`:
+6. **Finish the string.** Put your password in place of `<password>` and your cluster's host (the part between `@` and `/` in the string from step 5) in place of `<cluster-host>`, both without angle brackets. The database name `randfolio` goes after the host:
 
    ```
-   mongodb+srv://randfolio-app:YOUR-PASSWORD@cluster0.abcde.mongodb.net/randfolio?retryWrites=true&w=majority&appName=Cluster0
+   mongodb+srv://randfolio-app:<password>@<cluster-host>/randfolio?retryWrites=true&w=majority&appName=Cluster0
    ```
 
    Atlas creates the database and its collections the first time the app writes to them, and RandFolio creates its own indexes.
@@ -112,6 +112,7 @@ Each test file uses a database of its own (named `rf-test-` and 12 characters, s
      | `JWT_SECRET`  | the preview secret             | Preview only    |
 
      In the environment picker, untick the ones that should not apply. If you see a **Sensitive** switch, turn it on, so the value cannot be read back later.
+
 4. Press **Deploy**. The build takes a minute or two. Vercel uses Node 26 because `package.json` asks for `26.x`.
 5. When it says **Congratulations**, open the address it shows (it ends in `.vercel.app`).
 
@@ -125,18 +126,18 @@ On the live address:
 4. Register with an email and a 10-character password, log out, and sign in again.
 5. In Atlas, open **Database**, then **Browse Collections**: `randfolio` now has `users`, `deals` and `properties`.
 6. Press **Print or save as PDF**, **Export Excel** and switch to dark mode. All three still work, which shows the security headers do not block anything.
-7. In the browser's developer tools, **Console** shows no red errors. (A red "Refused to ..." message would mean the content security policy blocked something; send me the line.)
+7. In the browser's developer tools, **Console** shows no red errors. (A red "Refused to ..." message would mean the content security policy blocked something; note the line.)
 
 ## If the first deploy does not work
 
-| What you see                                                            | Likely cause and fix                                                                                                                                                                |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build fails before it finishes                                          | Open the failed deployment's **Build Logs** and send me the first red error. A build that passes `npm run verify` on your computer should pass here.                                |
-| The site loads but `/api/health` says `The server is not configured.`   | `MONGODB_URI` or `JWT_SECRET` is missing, mistyped or short for this environment. In **Settings**, **Environment Variables**, fix it, then **Redeploy**.                            |
-| `/api/health` says `The server could not start`                         | The database refused or could not be reached. Open the deployment's **Logs**: `bad auth` is the password, a timeout is the network access entry (part 1, step 4).                   |
-| `/api/...` shows a Vercel 404 page, or `Cannot find module` in the logs | The function did not receive the built server. `vercel.json` ships `server/dist` and `core/dist` with it; check the build log shows `npm run build` ran, then send me the log line. |
-| Pages work, but reloading `/deals` gives a 404                          | The rewrite is not being applied. Check `vercel.json` is at the repository root of the deployed branch.                                                                             |
-| Sign-in works but you are signed out after every page                   | The cookie is not being kept. Check the address starts with `https://`, and that you are not mixing `www` and non-`www` addresses.                                                  |
+| What you see                                                            | Likely cause and fix                                                                                                                                                              |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build fails before it finishes                                          | Open the failed deployment's **Build Logs** and start with the first red error. A build that passes `npm run verify` on your computer should pass here.                           |
+| The site loads but `/api/health` says `The server is not configured.`   | `MONGODB_URI` or `JWT_SECRET` is missing, mistyped or short for this environment. In **Settings**, **Environment Variables**, fix it, then **Redeploy**.                          |
+| `/api/health` says `The server could not start`                         | The database refused or could not be reached. Open the deployment's **Logs**: `bad auth` is the password, a timeout is the network access entry (part 1, step 4).                 |
+| `/api/...` shows a Vercel 404 page, or `Cannot find module` in the logs | The function did not receive the built server. `vercel.json` ships `server/dist` and `core/dist` with it; check the build log shows `npm run build` ran, then check the log line. |
+| Pages work, but reloading `/deals` gives a 404                          | The rewrite is not being applied. Check `vercel.json` is at the repository root of the deployed branch.                                                                           |
+| Sign-in works but you are signed out after every page                   | The cookie is not being kept. Check the address starts with `https://`, and that you are not mixing `www` and non-`www` addresses.                                                |
 
 Every change you merge to `main` deploys to production by itself. Every pull request gets its own preview address, using the preview database and secret.
 
@@ -167,4 +168,4 @@ These were run on the built client served from a local static server with Lighth
 | Best practices | 100              |                                                                                                                 |
 | SEO            | 100              | `robots.txt` was added; without it the app rewrite would answer with the page instead                           |
 
-Not checked from where this was built: the live Vercel project itself (no network access to it), a real phone, and Safari.
+Not yet checked: the live Vercel project, a real phone, and Safari.
