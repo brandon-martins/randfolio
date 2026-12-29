@@ -11,32 +11,33 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | Repo | `brandon-martins/randfolio` created (public, MIT), cloned with the personal SSH alias, personal Git identity confirmed (done 2026-12-14).                                                                      |
 | Code | `core/` calculations and tests (PR 2); `server/` API foundation (PR 3), guests and accounts (PR 4), saved deals and properties (PR 5); `client/` calculator and charts (PR 6), sign-in and saved deals (PR 8). |
 
-| PR  | Scope                                                            | State     |
-| --- | ---------------------------------------------------------------- | --------- |
-| 1   | Foundation: tooling, CI, spec, contributing rules                | Merged    |
-| 2   | Calculation module, SA cost tables and tests                     | Merged    |
-| 3   | API foundation, validation, mock store                           | Merged    |
-| 4   | Guests and accounts                                              | Merged    |
-| 5   | Saved deals and portfolio CRUD                                   | Merged    |
-| 6   | Client: calculator and charts                                    | Merged    |
-| 7   | Design pass: light theme, result layout, value-bond-equity chart | Merged    |
-| 7b  | Icons (lucide-react) on headings, tiles and buttons              | Merged    |
-| 7c  | Palette, tokens, focus outline, RandFolio name and logo circle   | Merged    |
-| 8   | Sign-in screens and saving deals                                 | Merged    |
-| 8b  | react-router, show-password button, land on My deals             | Merged    |
-| 8c  | Deal results heading in a card                                   | Merged    |
-| 8d  | Dark mode: named colour tokens, theme switch, dark chart palette | Merged    |
-| 8e  | Menu button on phones, shared info notes, left-aligned footer    | Merged    |
-| 8f  | Architecture diagrams and API reference                          | Merged    |
-| 9   | Compare and rate stress test                                     | Merged    |
-| 10  | My properties (list, add, change, delete)                        | Merged    |
-| 10b | Portfolio dashboard                                              | Merged    |
-| 10c | Export Excel and CSV on My deals and My properties               | Merged    |
-| 10d | Save panel: no empty saves, warning for a repeated deal          | Merged    |
-| 10e | Rand fields grouped in threes as they are typed                  | Merged    |
-| 10f | Print or save as PDF report                                      | Merged    |
-| 10g | Canonical `wrap-break-word` class                                | Merged    |
-| 11  | Vercel deploy, README, Lighthouse, project record                | In review |
+| PR  | Scope                                                                | State     |
+| --- | -------------------------------------------------------------------- | --------- |
+| 1   | Foundation: tooling, CI, spec, contributing rules                    | Merged    |
+| 2   | Calculation module, SA cost tables and tests                         | Merged    |
+| 3   | API foundation, validation, mock store                               | Merged    |
+| 4   | Guests and accounts                                                  | Merged    |
+| 5   | Saved deals and portfolio CRUD                                       | Merged    |
+| 6   | Client: calculator and charts                                        | Merged    |
+| 7   | Design pass: light theme, result layout, value-bond-equity chart     | Merged    |
+| 7b  | Icons (lucide-react) on headings, tiles and buttons                  | Merged    |
+| 7c  | Palette, tokens, focus outline, RandFolio name and logo circle       | Merged    |
+| 8   | Sign-in screens and saving deals                                     | Merged    |
+| 8b  | react-router, show-password button, land on My deals                 | Merged    |
+| 8c  | Deal results heading in a card                                       | Merged    |
+| 8d  | Dark mode: named colour tokens, theme switch, dark chart palette     | Merged    |
+| 8e  | Menu button on phones, shared info notes, left-aligned footer        | Merged    |
+| 8f  | Architecture diagrams and API reference                              | Merged    |
+| 9   | Compare and rate stress test                                         | Merged    |
+| 10  | My properties (list, add, change, delete)                            | Merged    |
+| 10b | Portfolio dashboard                                                  | Merged    |
+| 10c | Export Excel and CSV on My deals and My properties                   | Merged    |
+| 10d | Save panel: no empty saves, warning for a repeated deal              | Merged    |
+| 10e | Rand fields grouped in threes as they are typed                      | Merged    |
+| 10f | Print or save as PDF report                                          | Merged    |
+| 10g | Canonical `wrap-break-word` class                                    | Merged    |
+| 11  | Vercel deploy, README, Lighthouse, project record                    | Merged    |
+| 11b | Live address, Lighthouse on the live site, failed connections closed | In review |
 
 ## Before PR 1
 
@@ -128,9 +129,9 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 
 ## Next action
 
-Merge PR 11, then follow `docs/deploy.md` to put RandFolio online (Atlas, the two secrets, Vercel), tick the checklist in its part 5 and put the live address in `README.md` and in the portfolio. The deploy itself could not be tried from where PR 11 was built, so the first real deploy is the test of `vercel.json`; its troubleshooting table lists what to send back if something fails.
+RandFolio is live at `https://randfolio.brandonmartins.co.za` and the part 5 checklist in `docs/deploy.md` has passed. First, check Safari on an iPhone, an iPad or a Mac (`docs/deploy.md`, "Checking Safari"), and run the live address through `pagespeed.web.dev`: Lighthouse on a slow computer gave performance 69 to 75 because of blocking time in the main script and the chart, and a test from Google's servers says whether that is real.
 
-Then, in any order: the Playwright smoke test in CI (sign in, save, reload, still there), switching password hashing from scrypt to Argon2id with Node's built-in `crypto.argon2` (no package; old scrypt hashes keep working and are upgraded at the next sign-in; its own PR because it is security code), and a speed pass if the live Lighthouse score asks for it (the projection chart's code, about 120 kB gzipped, loads with the page; loading it when the chart nears the screen would cut the blocking time). A PDF download button built by the app is a v2 idea (see decision 61).
+Then, in any order: a speed pass if PageSpeed agrees (load the chart's code when the chart nears the screen; split the rest of the main script by page), the Playwright smoke test in CI (sign in, save, reload, still there; WebKit can run there as a Safari stand-in), and switching password hashing from scrypt to Argon2id with Node's built-in `crypto.argon2` (no package; old scrypt hashes keep working and are upgraded at the next sign-in; its own PR because it is security code). A PDF download button built by the app is a v2 idea (see decision 61).
 
 ## Keeping this file current
 

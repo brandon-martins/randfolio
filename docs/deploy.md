@@ -126,24 +126,25 @@ On the live address:
 4. Register with an email and a 10-character password, log out, and sign in again.
 5. In Atlas, open **Database**, then **Browse Collections**: `randfolio` now has `users`, `deals` and `properties`.
 6. Press **Print or save as PDF**, **Export Excel** and switch to dark mode. All three still work, which shows the security headers do not block anything.
-7. In the browser's developer tools, **Console** shows no red errors. (A red "Refused to ..." message would mean the content security policy blocked something; note the line.)
+7. In the browser's developer tools, **Console** shows no red errors. (A red "Refused to ..." message would mean the content security policy blocked something; note the line. One `401` for `/api/auth/me` on a first visit is normal: the page asks who you are and the answer is "nobody yet".)
 
 ## If the first deploy does not work
 
-| What you see                                                            | Likely cause and fix                                                                                                                                                              |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build fails before it finishes                                          | Open the failed deployment's **Build Logs** and start with the first red error. A build that passes `npm run verify` on your computer should pass here.                           |
-| The site loads but `/api/health` says `The server is not configured.`   | `MONGODB_URI` or `JWT_SECRET` is missing, mistyped or short for this environment. In **Settings**, **Environment Variables**, fix it, then **Redeploy**.                          |
-| `/api/health` says `The server could not start`                         | The database refused or could not be reached. Open the deployment's **Logs**: `bad auth` is the password, a timeout is the network access entry (part 1, step 4).                 |
-| `/api/...` shows a Vercel 404 page, or `Cannot find module` in the logs | The function did not receive the built server. `vercel.json` ships `server/dist` and `core/dist` with it; check the build log shows `npm run build` ran, then check the log line. |
-| Pages work, but reloading `/deals` gives a 404                          | The rewrite is not being applied. Check `vercel.json` is at the repository root of the deployed branch.                                                                           |
-| Sign-in works but you are signed out after every page                   | The cookie is not being kept. Check the address starts with `https://`, and that you are not mixing `www` and non-`www` addresses.                                                |
+| What you see                                                                  | Likely cause and fix                                                                                                                                                                    |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build fails before it finishes                                                | Open the failed deployment's **Build Logs** and start with the first red error. A build that passes `npm run verify` on your computer should pass here.                                 |
+| The site loads but `/api/health` says `The server is not configured.`         | `MONGODB_URI` or `JWT_SECRET` is missing, mistyped or short for this environment. In **Settings**, **Environment Variables**, fix it, then **Redeploy**.                                |
+| `/api/health` says `The server could not start`                               | The database refused or could not be reached. Open the deployment's **Logs**: `bad auth` is the password, a timeout is the network access entry (part 1, step 4).                       |
+| The log says `Could not connect to any servers ... IP that isn't whitelisted` | Atlas is blocking Vercel. In Atlas, **Network Access** needs `0.0.0.0/0` with the status **Active** (part 1, step 4). No redeploy is needed: the next request tries again and connects. |
+| `/api/...` shows a Vercel 404 page, or `Cannot find module` in the logs       | The function did not receive the built server. `vercel.json` ships `server/dist` and `core/dist` with it; check the build log shows `npm run build` ran, then check the log line.       |
+| Pages work, but reloading `/deals` gives a 404                                | The rewrite is not being applied. Check `vercel.json` is at the repository root of the deployed branch.                                                                                 |
+| Sign-in works but you are signed out after every page                         | The cookie is not being kept. Check the address starts with `https://`, and that you are not mixing `www` and non-`www` addresses.                                                      |
 
 Every change you merge to `main` deploys to production by itself. Every pull request gets its own preview address, using the preview database and secret.
 
-## Your own address (later)
+## Your own address
 
-The planned address is `randfolio.brandonmartins.co.za`. In Vercel, open the project, **Settings**, **Domains**, **Add**, type the address and follow the one record it asks for (a `CNAME` for a subdomain) at the place where `brandonmartins.co.za` is managed. Vercel issues the certificate by itself. Update the address in `README.md` afterwards.
+RandFolio is live at `https://randfolio.brandonmartins.co.za`. To set up an address like it: in Vercel, open the project, **Settings**, **Domains**, **Add**, type the address and follow the one record it asks for (a `CNAME` for a subdomain) at the place where the domain is managed. Vercel issues the certificate by itself.
 
 ## Replacing a secret
 
@@ -157,9 +158,11 @@ The planned address is `randfolio.brandonmartins.co.za`. In Vercel, open the pro
 - **Cold starts:** the first request after a quiet spell opens the database connection and takes about a second longer. Later requests reuse it.
 - **Free Vercel (Hobby)** is for personal, non-commercial use. If RandFolio ever earns money, move to a paid plan.
 
-## Checks run before this was written
+## Speed and quality checks
 
-These were run on the built client served from a local static server with Lighthouse's mobile preset, so the numbers on the live site will differ a little (it adds compression and a CDN). Run it again on the live address from Chrome's developer tools, **Lighthouse** tab.
+Lighthouse (Chrome's developer tools, **Lighthouse** tab) was run in two places.
+
+**Where the code was built**, mobile preset, the built client on a local static server:
 
 | Category       | Score (0 to 100) | Note                                                                                                            |
 | -------------- | ---------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -168,4 +171,26 @@ These were run on the built client served from a local static server with Lighth
 | Best practices | 100              |                                                                                                                 |
 | SEO            | 100              | `robots.txt` was added; without it the app rewrite would answer with the page instead                           |
 
-Not yet checked: the live Vercel project, a real phone, and Safari.
+**On the live site**, 2026-12-27, in an incognito window on a slow computer: four desktop runs and three mobile runs.
+
+| Category       | Desktop   | Mobile   | Note                                                                                        |
+| -------------- | --------- | -------- | ------------------------------------------------------------------------------------------- |
+| Performance    | 71 to 75  | 69 to 70 | Total blocking time 480 to 850 ms on desktop and 3.8 to 6.5 s on mobile; see below          |
+| Accessibility  | 100       | 100      |                                                                                             |
+| Best practices | 96 to 100 | 96       | The 4 points are the `401` from `/api/auth/me` on a signed-out visit, which Lighthouse logs |
+| SEO            | 100       | 100      |                                                                                             |
+
+The page itself loads fast (first and largest paint 0.2 to 0.3 s on desktop and 0.8 to 0.9 s on mobile, no layout shift apart from 0.1 in two desktop runs). The low performance score is almost all blocking time: running the 364 kB main script (118 kB gzipped) and then the chart's script. The files are the same ones that scored 91 and 92 above, so most of the gap is the slow computer, because Lighthouse's mobile preset slows the processor four times on top of the computer's own speed. For a number that does not depend on your computer, run the live address through `pagespeed.web.dev`, which tests from Google's servers.
+
+If the number stays low there too, the next step is to load the chart's code only when the chart nears the screen, and to split the rest of the main script by page.
+
+## Checking Safari
+
+Safari runs only on Apple devices, so it cannot be tested from Windows. The options, best first:
+
+- **An iPhone or iPad.** Open the live address in Safari and go through part 5. This is the real thing. Check the print and PDF button too, since iOS prints through its share sheet.
+- **A Mac.** Safari is built in; the same checks apply.
+- **A cloud device.** BrowserStack and LambdaTest offer a free trial with real Safari on real devices, and you drive it from your browser.
+- **The same engine, locally.** Playwright can run WebKit (Safari's engine) on Windows. It is close but not identical, so it is a safety net and not a replacement. It belongs to the planned smoke test in CI.
+
+Not yet checked: Safari.
