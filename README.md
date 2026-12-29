@@ -6,13 +6,13 @@
 
 A South African property-investment analyser. Enter a price, costs and rent to see the real cash needed, yields, monthly cash flow and a 20-year projection, then save and compare deals and track the properties you own.
 
-**Status:** feature complete for v1: the calculator with charts and a rate stress test, guest and registered accounts, saved deals, compare, My properties, a portfolio dashboard, Excel and CSV export, print or save as PDF, and light and dark themes. Deployment to Vercel is set up and described in [`docs/deploy.md`](./docs/deploy.md).
+**Status:** feature complete for v1: the calculator with charts and a rate stress test, guest and registered accounts, saved deals, compare, My properties, a portfolio dashboard, Excel and CSV export, print or save as PDF, and light and dark themes. It is deployed on Vercel and described in [`docs/deploy.md`](./docs/deploy.md).
 
 ![The calculator on a desktop screen, light](docs/screenshots/calculator-desktop.png)
 
 ![The calculator on a desktop screen, dark](docs/screenshots/calculator-desktop-dark.png)
 
-Planned address: [randfolio.brandonmartins.co.za](https://randfolio.brandonmartins.co.za/). It goes live when the steps in [`docs/deploy.md`](./docs/deploy.md) are done.
+Live at [randfolio.brandonmartins.co.za](https://randfolio.brandonmartins.co.za/). How it was put online is in [`docs/deploy.md`](./docs/deploy.md).
 
 ## Documents
 

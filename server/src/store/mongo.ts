@@ -168,23 +168,48 @@ const propertyFields = {
   monthlyCosts: money,
 };
 
+/** Closes a connection while handling a failure, without hiding the failure with its own. */
+async function closeQuietly(connection: mongoose.Connection): Promise<void> {
+  try {
+    await connection.close();
+  } catch {
+    // The caller is already reporting the first error; a second one adds nothing.
+  }
+}
+
 /** Opens a connection that filters out query operators hidden in values. */
-export function openConnection(uri: string): Promise<mongoose.Connection> {
-  return mongoose
-    .createConnection(uri, {
-      serverSelectionTimeoutMS: 5000,
-      // Each serverless instance holds its own pool and a free Atlas cluster allows 500 connections
-      // in all, so keep each pool small. A few connections are plenty for one instance.
-      maxPoolSize: 5,
-      // Turns a smuggled query operator in a value into a plain equality match.
-      sanitizeFilter: true,
-    })
-    .asPromise();
+export async function openConnection(uri: string): Promise<mongoose.Connection> {
+  const connection = mongoose.createConnection(uri, {
+    serverSelectionTimeoutMS: 5000,
+    // Each serverless instance holds its own pool and a free Atlas cluster allows 500 connections
+    // in all, so keep each pool small. A few connections are plenty for one instance.
+    maxPoolSize: 5,
+    // Turns a smuggled query operator in a value into a plain equality match.
+    sanitizeFilter: true,
+  });
+  try {
+    return await connection.asPromise();
+  } catch (error) {
+    // A failed attempt would otherwise keep retrying in the background, and the API retries
+    // the whole start on its next request.
+    await closeQuietly(connection);
+    throw error;
+  }
 }
 
 /** Connects to MongoDB, builds the indexes and returns the store. Rejects if it cannot connect. */
 export async function createMongoStore(uri: string): Promise<Store> {
   const connection = await openConnection(uri);
+  try {
+    return await buildStore(connection);
+  } catch (error) {
+    await closeQuietly(connection);
+    throw error;
+  }
+}
+
+/** Builds the models and indexes on an open connection and returns the store. */
+async function buildStore(connection: mongoose.Connection): Promise<Store> {
   const userModel = connection.model<UserDocument>('User', userSchema);
   const dealModel = createOwnedModel(connection, 'Deal', dealFields);
   const propertyModel = createOwnedModel(connection, 'Property', propertyFields);
