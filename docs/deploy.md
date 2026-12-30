@@ -182,7 +182,7 @@ Lighthouse (Chrome's developer tools, **Lighthouse** tab) was run in two places.
 
 The page itself loads fast (first and largest paint 0.2 to 0.3 s on desktop and 0.8 to 0.9 s on mobile, no layout shift apart from 0.1 in two desktop runs). The low performance score is almost all blocking time: running the 364 kB main script (118 kB gzipped) and then the chart's script. The files are the same ones that scored 91 and 92 above, so most of the gap is the slow computer, because Lighthouse's mobile preset slows the processor four times on top of the computer's own speed. For a number that does not depend on your computer, run the live address through `pagespeed.web.dev`, which tests from Google's servers.
 
-If the number stays low there too, the next step is to load the chart's code only when the chart nears the screen, and to split the rest of the main script by page.
+PageSpeed Insights on 2026-12-29 gave mobile 97 and desktop 100 for performance (total blocking time 200 ms and 80 ms), 100 for accessibility and SEO, and 96 for best practices, so no speed work is needed. The 4 points are the `401` noted above.
 
 ## Checking Safari
 

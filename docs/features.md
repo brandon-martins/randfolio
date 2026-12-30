@@ -1,6 +1,6 @@
 # RandFolio: Product Features
 
-A high-level view of the features planned for v1.0 of the app (**RandFolio**, repo `randfolio`), drawn from [`spec.md`](../spec.md). Each feature names the user story it serves (1 analyse a deal, 2 save and compare, 3 track what I own) and the pull request that builds it, as listed in the build plan.
+A high-level view of the features of v1.0 of the app (**RandFolio**, repo `randfolio`), drawn from [`spec.md`](../spec.md). Each feature names the user story it serves (1 analyse a deal, 2 save and compare, 3 track what I own) and the pull request that builds it, as listed in the build plan.
 
 | #   | Feature                            | Story | PR  |
 | --- | ---------------------------------- | ----- | --- |
