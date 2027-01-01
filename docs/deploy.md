@@ -191,6 +191,6 @@ Safari runs only on Apple devices, so it cannot be tested from Windows. The opti
 - **An iPhone or iPad.** Open the live address in Safari and go through part 5. This is the real thing. Check the print and PDF button too, since iOS prints through its share sheet.
 - **A Mac.** Safari is built in; the same checks apply.
 - **A cloud device.** BrowserStack and LambdaTest offer a free trial with real Safari on real devices, and you drive it from your browser.
-- **The same engine, locally.** Playwright can run WebKit (Safari's engine) on Windows. It is close but not identical, so it is a safety net and not a replacement. It belongs to the planned smoke test in CI.
+- **The same engine, locally.** Playwright can run WebKit (Safari's engine) on Windows. It is close but not identical, so it is a safety net and not a replacement. The browser tests in CI (`e2e` job) now run on WebKit as well as Chromium.
 
-Not yet checked: Safari.
+Not yet checked: Safari itself on an Apple device. WebKit stands in for it in CI.

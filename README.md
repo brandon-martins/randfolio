@@ -117,21 +117,23 @@ Check `http://localhost:3001/api/health`. To run the API on MongoDB, set `MONGOD
 
 ## Scripts
 
-| Command             | What it does                                                   |
-| ------------------- | -------------------------------------------------------------- |
-| `npm run verify`    | Format check, lint, build, typecheck and tests: the same as CI |
-| `npm run build`     | Build `core`, then `server`, then `client`                     |
-| `npm run lint`      | ESLint across the repo                                         |
-| `npm run typecheck` | TypeScript checks for all three packages                       |
-| `npm test`          | Tests for all three packages                                   |
-| `npm run format`    | Prettier                                                       |
+| Command             | What it does                                                           |
+| ------------------- | ---------------------------------------------------------------------- |
+| `npm run verify`    | Format check, lint, build, typecheck and tests: the same as CI         |
+| `npm run build`     | Build `core`, then `server`, then `client`                             |
+| `npm run lint`      | ESLint across the repo                                                 |
+| `npm run typecheck` | TypeScript checks for all three packages                               |
+| `npm test`          | Tests for all three packages                                           |
+| `npm run test:e2e`  | Browser smoke tests in Chromium and WebKit (run `npm run build` first) |
+| `npm run format`    | Prettier                                                               |
 
-The 29 repository tests that need a real MongoDB skip themselves unless `MONGODB_URI_TEST` is set. CI sets it, against a MongoDB 8 service.
+The 29 repository tests that need a real MongoDB skip themselves unless `MONGODB_URI_TEST` is set. CI sets it, against a MongoDB 8 service. The browser tests need browsers once (`npx playwright install chromium webkit`); see [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 ## Quality
 
 - **Tests: 605.** Core 55, server 269 and client 281. The server tests include the sign-in flows, ownership rules, error shapes, rate limits and the serverless handler. The 29 repository tests run against a real MongoDB in CI.
-- **CI on every pull request:** `npm run verify` on Node 26 with a MongoDB service, plus a check that the pull request title is a valid Conventional Commit. Every change reaches `main` as a squash-merged pull request.
+- **Browser tests:** Playwright drives the built app in Chromium and in WebKit, Safari's engine. They check that the calculator recalculates as you type, that a guest can save a deal and still find it after a reload, that registering, logging out and signing in again works, and that the dark theme survives a reload.
+- **CI on every pull request:** `npm run verify` on Node 26 with a MongoDB service, the browser tests in their own job, and a check that the pull request title is a valid Conventional Commit. Every change reaches `main` as a squash-merged pull request.
 - **Accessibility:** a test reads the colour tokens and enforces WCAG AA contrast for every pair that carries text, a border or a chart mark, in both themes. A markup test keeps list structures valid. Lighthouse accessibility is 100. A manual screen-reader pass has not been done yet.
 - **Security headers:** a Content-Security-Policy, HSTS and related headers are set in [`vercel.json`](./vercel.json), and a test recomputes the hash of the one inline script so the policy cannot drift from the page.
 - **Lighthouse** (29 December 2026, PageSpeed Insights on the [live site](https://randfolio.brandonmartins.co.za/)):
@@ -144,7 +146,7 @@ The 29 repository tests that need a real MongoDB skip themselves unless `MONGODB
   Mobile blocking time is 200 ms and desktop 80 ms. The 4 points off best practices are one `401` that the browser logs when a signed-out visitor's page asks the API who they are.
 
 - **Verified live:** the health check, guest and registered sign-in, saving and reloading, reloading a deep link, the data appearing in MongoDB Atlas, print, Excel export, dark mode and a phone.
-- **Not yet verified:** Safari and iOS, a manual screen-reader pass, and behaviour under load. There is no end-to-end browser test yet.
+- **Not yet verified:** Safari itself on an Apple device (WebKit stands in for it in CI), a manual screen-reader pass, and behaviour under load.
 
 ## Deployment
 

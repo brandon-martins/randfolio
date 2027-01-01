@@ -38,7 +38,8 @@ For anyone, human or agent, picking this project up. Read `spec.md` first; this 
 | 10g | Canonical `wrap-break-word` class                                    | Merged    |
 | 11  | Vercel deploy, README, Lighthouse, project record                    | Merged    |
 | 11b | Live address, Lighthouse on the live site, failed connections closed | Merged    |
-| 12  | README for reviewers, WebP screenshots, stale wording fixed          | In review |
+| 12  | README for reviewers, WebP screenshots, stale wording fixed          | Merged    |
+| 13  | Playwright smoke tests in CI (Chromium and WebKit)                   | In review |
 
 ## Before PR 1
 
@@ -105,6 +106,7 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 - **MongoDB tests** run only when `MONGODB_URI_TEST` is set (CI sets it). Locally: `docker run -d -p 27017:27017 mongo:8`, then in PowerShell `$env:MONGODB_URI_TEST = 'mongodb://localhost:27017'`. Each run uses its own database and drops it afterwards.
 - **Rate limits** are per process: a general one, and tighter ones for guests (20 an hour), registrations and failed sign-ins (10 per 15 minutes).
 - **Deploy (PR 11):** `vercel.json` (build, rewrites, headers), `api/index.js` (one line) and `server/src/vercel.ts` (the handler: app and MongoDB connection made on the first request and kept while the instance is warm; a failed start is retried; `trust proxy` is 1). `docs/deploy.md` has the Atlas, secret and Vercel steps. `server/tests/deploy.test.ts` keeps `vercel.json` honest, including the hash of the inline theme script in the content security policy: if you edit that script in `client/index.html`, the test fails until the hash in `vercel.json` is updated (it prints the expected one).
+- **Browser tests (PR 13):** `e2e/` is a fourth workspace (`@randfolio/e2e`) with Playwright. `npm run test:e2e` needs `npm run build` first and the browsers installed once (`npx playwright install chromium webkit`). `playwright.config.ts` starts the API (`node server/dist/index.js` on port 3001, in-memory data) and the client (`vite preview` on 4173, which forwards `/api`; see `client/vite.config.ts`) and refuses to reuse a server already running. The workspace has a `test:e2e` script and no `test` script on purpose, so `npm run verify` needs no browsers. CI runs it as the `e2e` job and keeps the report for a failure. Guests are limited to 20 a hour per address, so keep the number of tests that start a guest small.
 
 ## Client notes (PR 6)
 
@@ -130,9 +132,9 @@ Done: repo created, cloned, identity confirmed. Nothing else is needed before PR
 
 ## Next action
 
-RandFolio is live at `https://randfolio.brandonmartins.co.za`, the part 5 checklist in `docs/deploy.md` has passed, and PageSpeed Insights on the live address (2026-12-29) gave mobile 97 and desktop 100 for performance, 100 for accessibility and SEO, and 96 for best practices (the one `401` from `/api/auth/me` on a signed-out visit). Safari could not be tested by hand (no Apple device), so the Playwright smoke test below is also the Safari check, using WebKit.
+RandFolio is live at `https://randfolio.brandonmartins.co.za`, the part 5 checklist in `docs/deploy.md` has passed, and PageSpeed Insights on the live address (2026-12-29) gave mobile 97 and desktop 100 for performance, 100 for accessibility and SEO, and 96 for best practices (the one `401` from `/api/auth/me` on a signed-out visit). Safari could not be tested by hand (no Apple device), so the Playwright smoke tests (PR 13) also run on WebKit, Safari's engine, as the nearest check.
 
-Then, in this order of value to a reviewer: the Playwright smoke test in CI (sign in, save, reload, still there; Chromium and WebKit), automated axe accessibility checks on every screen, answering `/api/auth/me` with `200 {"user": null}` for a signed-out visitor so the console is clean, and switching password hashing from scrypt to Argon2id with Node's built-in `crypto.argon2` (no package; old scrypt hashes keep working and are upgraded at the next sign-in; its own PR because it is security code). A PDF download button built by the app is a v2 idea (see decision 61).
+Then, in this order of value to a reviewer: after PR 13 merges, add the `e2e` job to the `main` ruleset's required checks, then automated axe accessibility checks on every screen, answering `/api/auth/me` with `200 {"user": null}` for a signed-out visitor so the console is clean, and switching password hashing from scrypt to Argon2id with Node's built-in `crypto.argon2` (no package; old scrypt hashes keep working and are upgraded at the next sign-in; its own PR because it is security code). A PDF download button built by the app is a v2 idea (see decision 61).
 
 ## Keeping this file current
 

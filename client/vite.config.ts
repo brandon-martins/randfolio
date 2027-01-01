@@ -7,6 +7,8 @@ export default defineConfig({
   // In development the page and the API are different servers; the proxy makes them one origin,
   // so the session cookie works as it will in production.
   server: { proxy: { '/api': 'http://localhost:3001' } },
+  // The browser tests serve the built app with `vite preview`, which needs the same forwarding.
+  preview: { port: 4173, proxy: { '/api': 'http://localhost:3001' } },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
