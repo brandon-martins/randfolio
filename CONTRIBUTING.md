@@ -58,6 +58,8 @@ npm run verify
 
 This runs the same checks as CI. Today that is format check, lint, build, typecheck and tests for every workspace (`core` and `server`), in that order, because the server needs the built `core`. A pull request that adds a workspace gives it `build`, `typecheck` and `test` scripts and `verify` picks them up; end-to-end checks are added with the e2e pull request. Run `npm run format` to fix formatting.
 
+The browser smoke tests are separate, because they need real browsers. They run in CI as the `e2e` job. To run them yourself, once: `npx playwright install chromium webkit` (on Linux add `--with-deps`). Then, each time: `npm run build` and `npm run test:e2e`. They start the API on port 3001 and the built client on port 4173 with in-memory data, and they refuse to reuse a server that is already running, so stop `npm run dev` first.
+
 ## Code style
 
 Prettier is authoritative (single quotes, two-space indent, 100 columns, LF line endings), and `.editorconfig` and `.gitattributes` back it up. ESLint covers the rest. TypeScript is strict.

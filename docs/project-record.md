@@ -37,11 +37,12 @@ The browser and the server import the same `core` package, so a figure on screen
 - `npm run verify` (format, lint, build, typecheck, tests) passes: core 55 tests, server 265 (29 of them need a real MongoDB and run in CI), client 281. `npm audit` reports no known vulnerabilities.
 - Lighthouse (mobile preset, built client on a local static server, 2026-12-25): performance 91 to 92, accessibility 100, best practices 100, SEO 100. Total blocking time is the weak point at about 360 to 390 ms, mostly the chart's code.
 - The live site, checked by hand on 2026-12-27: the health check, guest and registered sign-in, saving and reloading, the page rewrite, the database collections, print, export, dark mode and a clean console all passed, on a computer and a real phone. Lighthouse on the live address, on a slow computer: accessibility 100, SEO 100, best practices 96 to 100, performance 69 to 75 (blocking time of the main script and the chart; see [`deploy.md`](./deploy.md)). PageSpeed Insights, which tests from Google's servers, on 2026-12-29: mobile 97 and desktop 100 for performance, 100 for accessibility and SEO, 96 for best practices.
+- Four browser smoke tests (calculator recalculation, a guest saving a deal and finding it after a reload, register then log out then sign in, dark theme kept across a reload) run in Playwright against the built app, in Chromium and in WebKit, in their own CI job.
 - Colour contrast is tested in both themes for the pairs that carry text, borders or chart marks. The printed layout was rendered to PDF in headless Chrome from a dark-mode page and read page by page.
 
 ## What was not checked
 
-- Safari and a screen reader. The pages were checked in headless Chrome at desktop and phone widths and are built with labelled fields, headings and a skip link.
+- Safari on an Apple device (WebKit in CI stands in for it) and a screen reader. The pages were checked in headless Chrome at desktop and phone widths and are built with labelled fields, headings and a skip link.
 - Load. Rate limits are counted per running function instance on Vercel, so they slow abuse but are not an exact quota.
 
 ## Known limits and what comes next
